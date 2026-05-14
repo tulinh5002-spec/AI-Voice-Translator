@@ -1,0 +1,48 @@
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+}
+
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 250px;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #0f172a, #1e293b);
+    color: white;
+    padding: 26px 20px;
+}
+
+.sidebar h2 {
+    margin-bottom: 34px;
+    font-size: 26px;
+}
+
+.sidebar a {
+    display: block;
+    color: white;
+    text-decoration: none;
+    padding: 13px 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    transition: 0.25s;
+    font-size: 15px;
+}
+
+.sidebar a:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: translateX(4px);
+}
+
+.content {
+    flex: 1;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #dbeafe, #f8fafc);
+}

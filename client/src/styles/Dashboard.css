@@ -1,0 +1,58 @@
+.dash-page {
+    padding: 40px;
+}
+
+.dash-header {
+    margin-bottom: 30px;
+}
+
+.dash-header h1 {
+    font-size: 42px;
+    color: #0f172a;
+    margin-bottom: 8px;
+}
+
+.dash-header p {
+    color: #64748b;
+    font-size: 16px;
+}
+
+.dash-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.dash-card {
+    background: rgba(255, 255, 255, 0.92);
+    padding: 30px;
+    border-radius: 26px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 16px 45px rgba(15, 23, 42, 0.08);
+    transition: 0.25s;
+}
+
+.dash-card:hover {
+    transform: translateY(-6px);
+}
+
+.dash-card span {
+    font-size: 38px;
+}
+
+.dash-card h3 {
+    margin: 18px 0 10px;
+    color: #0f172a;
+    font-size: 22px;
+}
+
+.dash-card p {
+    color: #64748b;
+    line-height: 1.6;
+}
+
+@media (max-width: 1000px) {
+    .dash-grid {
+        grid-template-columns: 1fr;
+    }
+}

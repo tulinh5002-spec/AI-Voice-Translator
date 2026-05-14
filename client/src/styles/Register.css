@@ -1,0 +1,337 @@
+.register-page {
+    min-height: 100vh;
+    display: flex;
+    background: radial-gradient(circle at top right, #dbeafe, #f8fafc 45%);
+    overflow: hidden;
+}
+
+/* LEFT */
+
+.register-left {
+    flex: 1.1;
+    background:
+        linear-gradient(135deg, rgba(15, 23, 42, 0.82), rgba(37, 99, 235, 0.65)),
+        url("https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=1200&q=80");
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.register-left::before {
+    content: "";
+    position: absolute;
+    inset: 40px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 30px;
+    box-shadow:
+        0 30px 80px rgba(0, 0, 0, 0.35),
+        inset 0 0 40px rgba(255, 255, 255, 0.08);
+}
+
+.register-left::after {
+    content: "";
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    right: 70px;
+    top: 80px;
+    background: rgba(96, 165, 250, 0.32);
+    filter: blur(5px);
+    border-radius: 50%;
+}
+
+.register-overlay {
+    position: absolute;
+    bottom: 75px;
+    left: 65px;
+    right: 65px;
+    color: white;
+    z-index: 3;
+}
+
+.register-overlay h1 {
+    font-size: 48px;
+    margin-bottom: 16px;
+    text-shadow: 0 8px 25px rgba(0, 0, 0, 0.35);
+}
+
+.register-overlay p {
+    font-size: 18px;
+    line-height: 1.7;
+    max-width: 560px;
+    color: #e2e8f0;
+}
+
+/* FLOATING CARD */
+
+.floating-card {
+    position: absolute;
+    z-index: 4;
+    padding: 14px 20px;
+    border-radius: 18px;
+    color: white;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        0 18px 35px rgba(0, 0, 0, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.25);
+    animation: floatCard 4s ease-in-out infinite;
+}
+
+.card-one {
+    top: 140px;
+    left: 90px;
+}
+
+.card-two {
+    top: 240px;
+    right: 110px;
+    animation-delay: 0.8s;
+}
+
+.card-three {
+    top: 370px;
+    left: 160px;
+    animation-delay: 1.4s;
+}
+
+@keyframes floatCard {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-18px);
+    }
+}
+
+/* RIGHT */
+
+.register-right {
+    flex: 0.9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 42px;
+    background: linear-gradient(135deg, #ffffff, #f8fafc);
+}
+
+/* FORM */
+
+.register-form {
+    width: 100%;
+    max-width: 460px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 36px 42px;
+    border-radius: 28px;
+    border: 1px solid #e2e8f0;
+    box-shadow:
+        0 12px 40px rgba(15, 23, 42, 0.08),
+        0 4px 12px rgba(15, 23, 42, 0.04);
+}
+
+.register-form h2 {
+    margin: 0;
+    font-size: 31px;
+    color: #0f172a;
+    text-align: center;
+}
+
+.register-slogan {
+    text-align: center;
+    margin: 10px 0 24px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+/* SOCIAL */
+
+.social-register {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.social-btn {
+    flex: 1;
+    padding: 12px 10px;
+    border-radius: 14px;
+    border: 1px solid #dbe3ef;
+    background: white;
+    cursor: pointer;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    transition: 0.2s ease;
+}
+
+.social-btn:hover {
+    background: #f8fafc;
+    transform: translateY(-2px);
+}
+
+.social-icon {
+    font-size: 20px;
+}
+
+.facebook-btn {
+    color: #1877f2;
+}
+
+.facebook-btn .social-icon {
+    color: #1877f2;
+}
+
+/* DIVIDER */
+
+.divider {
+    text-align: center;
+    margin: 20px 0;
+    color: #94a3b8;
+    font-size: 14px;
+    position: relative;
+}
+
+.divider span {
+    background: white;
+    padding: 0 12px;
+    position: relative;
+    z-index: 2;
+}
+
+.divider::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: #e2e8f0;
+}
+
+/* INPUT */
+
+.register-form label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.register-form input {
+    width: 100%;
+    padding: 13px 14px;
+    margin-bottom: 15px;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    outline: none;
+    background: white;
+    transition: 0.2s ease;
+}
+
+.register-form input:focus {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+}
+
+/* PASSWORD */
+
+.password-input {
+    position: relative;
+}
+
+.password-input input {
+    padding-right: 50px;
+}
+
+.toggle-password {
+    position: absolute;
+    top: 42%;
+    right: 18px;
+    transform: translateY(-50%);
+    color: #64748b;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s;
+}
+
+.toggle-password:hover {
+    color: #2563eb;
+}
+
+/* BUTTON */
+
+.register-btn {
+    width: 100%;
+    height: 54px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.25s;
+    margin-top: 6px;
+}
+
+.register-btn:hover {
+    opacity: 0.95;
+    transform: translateY(-2px);
+}
+
+/* LOGIN LINK */
+
+.login-link {
+    text-align: center;
+    margin-top: 22px;
+    color: #64748b;
+}
+
+.login-link a {
+    color: #2563eb;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+    .register-page {
+        flex-direction: column;
+        overflow: auto;
+    }
+
+    .register-left {
+        min-height: 280px;
+    }
+
+    .register-overlay {
+        bottom: 30px;
+        left: 30px;
+        right: 30px;
+    }
+
+    .register-overlay h1 {
+        font-size: 34px;
+    }
+
+    .floating-card {
+        display: none;
+    }
+
+    .register-right {
+        padding: 24px;
+    }
+
+    .social-register {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,71 @@
+.trans-page {
+    padding: 40px;
+}
+
+.trans-card {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 30px;
+    padding: 36px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+}
+
+.trans-card h1 {
+    font-size: 38px;
+    color: #0f172a;
+}
+
+.trans-card p {
+    color: #64748b;
+}
+
+.trans-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.trans-box {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid #e2e8f0;
+}
+
+.trans-textarea {
+    width: 100%;
+    min-height: 240px;
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    padding: 16px;
+    resize: vertical;
+    margin-bottom: 16px;
+}
+
+.trans-select {
+    width: 100%;
+    height: 54px;
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
+    padding: 0 16px;
+    margin-bottom: 16px;
+}
+
+.trans-btn {
+    width: 100%;
+    height: 56px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+
+@media (max-width: 900px) {
+    .trans-grid {
+        grid-template-columns: 1fr;
+    }
+}
