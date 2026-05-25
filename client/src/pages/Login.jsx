@@ -40,8 +40,22 @@ function Login() {
                 password: form.password,
             });
 
-            localStorage.setItem("token", res.data.token);
-            localStorage.setItem("user", JSON.stringify(res.data.user));
+            const token = res.data.token;
+
+            const user =
+                res.data.user ||
+                res.data.data ||
+                res.data.result ||
+                res.data.account;
+
+            if (!user || !user.id) {
+                console.log("LOGIN RESPONSE:", res.data);
+                alert("Đăng nhập thành công nhưng không lấy được thông tin user");
+                return;
+            }
+
+            localStorage.setItem("token", token || "");
+            localStorage.setItem("user", JSON.stringify(user));
 
             alert(res.data.message || "Đăng nhập thành công");
             navigate("/dashboard");

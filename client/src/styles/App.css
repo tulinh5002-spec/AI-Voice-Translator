@@ -17,7 +17,10 @@ body {
     min-height: 100vh;
     background: linear-gradient(180deg, #0f172a, #1e293b);
     color: white;
-    padding: 26px 20px;
+    padding: 30px 25px;
+
+    display: flex;
+    flex-direction: column;
 }
 
 .sidebar h2 {
@@ -45,4 +48,29 @@ body {
     flex: 1;
     min-height: 100vh;
     background: linear-gradient(135deg, #dbeafe, #f8fafc);
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding-top: 30px;
+}
+
+.logout-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+
+    background: #ef4444;
+    color: white;
+
+    font-size: 15px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.logout-btn:hover {
+    background: #dc2626;
 }

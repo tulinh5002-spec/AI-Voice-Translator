@@ -1,126 +1,242 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import api from "../api";
 import "../styles/VideoSubtitle.css";
 
 function VideoSubtitle() {
+    const videoRef = useRef(null);
+
     const [video, setVideo] = useState(null);
+    const [videoURL, setVideoURL] = useState("");
+    const [language, setLanguage] = useState("English");
+    const [mode, setMode] = useState("auto");
+    const [subtitleText, setSubtitleText] = useState("");
+    const [currentSubtitle, setCurrentSubtitle] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const [videoURL, setVideoURL] =
-        useState("");
+    const getUserId = () => {
+        const user = JSON.parse(localStorage.getItem("user") || "{}");
 
-    const [language, setLanguage] =
-        useState("English");
+        return (
+            user.id ||
+            user.user_id ||
+            user.data?.id ||
+            user.user?.id ||
+            null
+        );
+    };
 
-    const [subtitle, setSubtitle] =
-        useState("");
+    const parseSubtitleText = () => {
+        return subtitleText
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .map((line) => {
+                const match = line.match(
+                    /^(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)\s*:\s*(.+)$/
+                );
 
-    const [loading, setLoading] =
-        useState(false);
+                if (!match) return null;
 
-    /* VIDEO */
+                return {
+                    start: Number(match[1].replace(",", ".")),
+                    end: Number(match[2].replace(",", ".")),
+                    original: match[3],
+                    translated: match[3],
+                };
+            })
+            .filter(Boolean);
+    };
 
     const handleVideoChange = (e) => {
         const file = e.target.files[0];
 
         if (file) {
             setVideo(file);
+            setVideoURL(URL.createObjectURL(file));
+            setCurrentSubtitle("");
 
-            setVideoURL(
-                URL.createObjectURL(file)
-            );
+            if (mode === "manual") {
+                setSubtitleText("0-5: ");
+            } else {
+                setSubtitleText("");
+            }
         }
     };
 
-    /* GENERATE SUBTITLE */
+    const handleModeChange = (e) => {
+        const selectedMode = e.target.value;
 
-    const handleGenerateSubtitle = () => {
+        setMode(selectedMode);
+        setCurrentSubtitle("");
+
+        if (selectedMode === "manual" && video) {
+            setSubtitleText("0-5: ");
+        }
+
+        if (selectedMode === "auto") {
+            setSubtitleText("");
+        }
+    };
+
+    const uploadManualVideo = async () => {
+        const formData = new FormData();
+
+        formData.append("video", video);
+
+        const res = await api.post("/subtitle/upload", formData);
+
+        return `http://localhost:5000${res.data.videoUrl}`;
+    };
+
+    const handleGenerateSubtitle = async () => {
         if (!video) {
             alert("Vui lòng chọn video");
             return;
         }
 
-        setLoading(true);
+        const formData = new FormData();
 
-        // DEMO AI
+        formData.append("video", video);
+        formData.append("language", language);
+        formData.append("userId", getUserId() || "");
 
-        setTimeout(() => {
-            setSubtitle(
-                "Hello everyone, welcome to AI Voice Translator."
+        try {
+            setLoading(true);
+            setSubtitleText("");
+
+            const res = await api.post("/subtitle/generate", formData);
+
+            setVideoURL(`http://localhost:5000${res.data.videoUrl}`);
+
+            const aiSegments = res.data.segments || [];
+
+            if (aiSegments.length === 0) {
+                alert("AI chưa tách được câu nói trong video");
+                return;
+            }
+
+            const mergedText = aiSegments
+                .map((item) => {
+                    const start = Number(item.start).toFixed(2);
+                    const end = Number(item.end).toFixed(2);
+
+                    const original = item.original || "";
+                    const translated = item.translated || "";
+
+                    const text = translated || original;
+
+                    return `${start}-${end}: ${text}`;
+                })
+                .join("\n");
+
+            setSubtitleText(mergedText);
+        } catch (error) {
+            console.log(error);
+
+            alert(
+                error.response?.data?.error ||
+                error.response?.data?.message ||
+                "Lỗi khi tạo phụ đề"
             );
-
+        } finally {
             setLoading(false);
-        }, 1800);
+        }
     };
 
-    /* DOWNLOAD SUBTITLE */
+    const handleTimeUpdate = () => {
+        const currentTime = videoRef.current?.currentTime || 0;
+        const segments = parseSubtitleText();
+
+        const activeSegment = segments.find(
+            (item) =>
+                currentTime >= Number(item.start) &&
+                currentTime <= Number(item.end)
+        );
+
+        setCurrentSubtitle(activeSegment?.translated || "");
+    };
 
     const handleDownloadSubtitle = () => {
-        const blob = new Blob([subtitle], {
-            type: "text/plain",
+        if (!subtitleText.trim()) {
+            alert("Chưa có phụ đề để tải");
+            return;
+        }
+
+        const blob = new Blob([subtitleText], {
+            type: "text/plain;charset=utf-8",
         });
 
-        const link =
-            document.createElement("a");
+        const link = document.createElement("a");
 
-        link.href =
-            URL.createObjectURL(blob);
-
+        link.href = URL.createObjectURL(blob);
         link.download = "subtitle.txt";
-
         link.click();
     };
 
-    /* EXPORT VIDEO */
-
     const handleExportVideo = async () => {
-        if (!videoURL) {
-            alert("Không có video");
+        if (!video || !subtitleText.trim()) {
+            alert("Chưa có video hoặc phụ đề để xuất");
+            return;
+        }
+
+        const segments = parseSubtitleText();
+
+        if (segments.length === 0) {
+            alert("Phụ đề chưa đúng định dạng. Ví dụ: 0-5: Xin chào");
             return;
         }
 
         try {
-            const response = await fetch(videoURL);
+            setLoading(true);
 
-            const blob = await response.blob();
+            let finalVideoURL = videoURL;
 
-            const downloadLink =
-                document.createElement("a");
+            if (videoURL.startsWith("blob:")) {
+                finalVideoURL = await uploadManualVideo();
+                setVideoURL(finalVideoURL);
+            }
 
-            downloadLink.href =
-                URL.createObjectURL(blob);
+            const res = await api.post("/subtitle/export", {
+                videoUrl: finalVideoURL.replace("http://localhost:5000", ""),
+                segments,
+                userId: getUserId(),
+                language,
+            });
 
-            downloadLink.download =
-                "video-subtitle.mp4";
+            const exportUrl = `http://localhost:5000${res.data.exportUrl}`;
 
-            document.body.appendChild(
-                downloadLink
-            );
+            const link = document.createElement("a");
 
-            downloadLink.click();
+            link.href = exportUrl;
+            link.download = "video-with-subtitle.mp4";
 
-            document.body.removeChild(
-                downloadLink
-            );
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         } catch (error) {
-            alert("Lỗi xuất video");
+            console.log(error);
+
+            alert(
+                error.response?.data?.error ||
+                error.response?.data?.message ||
+                "Lỗi xuất video có phụ đề"
+            );
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
         <div className="sub-page">
             <div className="sub-card">
-                {/* HEADER */}
+                <div className="sub-header">
+                    <h1>AI tạo phụ đề cho video</h1>
 
-                <h1>
-                    AI tạo phụ đề cho video
-                </h1>
-
-                <p>
-                    Upload video và AI sẽ tự
-                    động tạo subtitle theo ngôn
-                    ngữ bạn chọn.
-                </p>
-
-                {/* UPLOAD */}
+                    <p>
+                        Tải video, tạo phụ đề bằng AI hoặc nhập thủ công,
+                        chỉnh sửa trong một khung duy nhất rồi xuất video.
+                    </p>
+                </div>
 
                 <div className="sub-box">
                     <input
@@ -130,90 +246,91 @@ function VideoSubtitle() {
                         onChange={handleVideoChange}
                     />
 
-                    <select
-                        className="sub-select"
-                        value={language}
-                        onChange={(e) =>
-                            setLanguage(e.target.value)
-                        }
-                    >
-                        <option value="English">
-                            Tiếng Anh
-                        </option>
+                    <div className="sub-grid">
+                        <select
+                            className="sub-select"
+                            value={mode}
+                            onChange={handleModeChange}
+                        >
+                            <option value="auto">AI tự động</option>
+                            <option value="manual">Tạo phụ đề thủ công</option>
+                        </select>
 
-                        <option value="Vietnamese">
-                            Tiếng Việt
-                        </option>
+                        <select
+                            className="sub-select"
+                            value={language}
+                            onChange={(e) => setLanguage(e.target.value)}
+                        >
+                            <option value="English">Tiếng Anh</option>
+                            <option value="Vietnamese">Tiếng Việt</option>
+                            <option value="Japanese">Tiếng Nhật</option>
+                            <option value="Korean">Tiếng Hàn</option>
+                            <option value="Chinese">Tiếng Trung</option>
+                            <option value="French">Tiếng Pháp</option>
+                        </select>
+                    </div>
 
-                        <option value="Japanese">
-                            Tiếng Nhật
-                        </option>
+                    {mode === "auto" && (
+                        <button
+                            className="sub-btn"
+                            onClick={handleGenerateSubtitle}
+                            disabled={loading}
+                        >
+                            {loading
+                                ? "AI đang tạo phụ đề..."
+                                : "Tạo phụ đề tự động"}
+                        </button>
+                    )}
 
-                        <option value="Korean">
-                            Tiếng Hàn
-                        </option>
-
-                        <option value="Chinese">
-                            Tiếng Trung
-                        </option>
-                    </select>
-
-                    <button
-                        className="sub-btn"
-                        onClick={
-                            handleGenerateSubtitle
-                        }
-                    >
-                        {loading
-                            ? "AI đang tạo phụ đề..."
-                            : "Tạo phụ đề"}
-                    </button>
+                    {mode === "manual" && (
+                        <div className="manual-note">
+                            Nhập phụ đề theo mẫu: <b>0-5: Xin chào</b>
+                        </div>
+                    )}
                 </div>
-
-                {/* VIDEO */}
 
                 {videoURL && (
                     <div className="video-preview">
-                        <h3 className="video-title">
-                            Video Preview
-                        </h3>
+                        <h3>Video Preview</h3>
+
                         <div className="video-wrapper">
                             <video
+                                ref={videoRef}
                                 controls
                                 src={videoURL}
-                            ></video>
+                                onTimeUpdate={handleTimeUpdate}
+                            />
 
-                            {/* SUBTITLE */}
-
-                            {subtitle && (
+                            {currentSubtitle && (
                                 <div className="subtitle-overlay">
-                                    {subtitle}
+                                    {currentSubtitle}
                                 </div>
                             )}
                         </div>
                     </div>
                 )}
 
-                {/* RESULT */}
-
                 <div className="sub-result">
-                    <h3>
-                        Subtitle được tạo
-                    </h3>
+                    <h3>Chỉnh sửa phụ đề</h3>
+
+                    <p className="sub-hint">
+                        Mỗi dòng theo dạng:{" "}
+                        <b>giây bắt đầu - giây kết thúc: nội dung</b>
+                    </p>
 
                     <textarea
-                        value={subtitle}
-                        readOnly
+                        className="subtitle-main-textarea"
+                        value={subtitleText}
+                        onChange={(e) => setSubtitleText(e.target.value)}
+                        placeholder={`Ví dụ:
+0-5: Xin chào
+6-10: Việt Nam`}
                     />
-
-                    {/* ACTIONS */}
 
                     <div className="sub-actions">
                         <button
                             className="sub-action-btn"
-                            onClick={
-                                handleDownloadSubtitle
-                            }
+                            onClick={handleDownloadSubtitle}
                         >
                             Tải file subtitle
                         </button>
@@ -221,8 +338,11 @@ function VideoSubtitle() {
                         <button
                             className="sub-action-btn"
                             onClick={handleExportVideo}
+                            disabled={loading}
                         >
-                            Xuất video có phụ đề
+                            {loading
+                                ? "Đang xuất video..."
+                                : "Xuất video có phụ đề"}
                         </button>
                     </div>
                 </div>

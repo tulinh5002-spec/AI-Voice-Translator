@@ -1,13 +1,13 @@
 import sys
 import json
 import asyncio
-# pyrefly: ignore [missing-import]
 import edge_tts
-import os
 
 sys.stdout.reconfigure(encoding="utf-8")
+sys.stderr.reconfigure(encoding="utf-8")
 
-VOICE_MAP = {
+
+voice_map = {
     "Vietnamese": "vi-VN-HoaiMyNeural",
     "English": "en-US-JennyNeural",
     "Japanese": "ja-JP-NanamiNeural",
@@ -16,29 +16,39 @@ VOICE_MAP = {
     "French": "fr-FR-DeniseNeural",
 }
 
-async def main():
-    if len(sys.argv) < 4:
-        print(json.dumps({
-            "success": False,
-            "error": "Thiếu tham số: text, language, output_path"
-        }, ensure_ascii=False))
-        return
 
-    text = sys.argv[1]
-    language = sys.argv[2]
-    output_path = sys.argv[3]
+async def create_tts(text, language, output_path, voice):
+    selected_voice = voice or voice_map.get(language, "vi-VN-HoaiMyNeural")
 
-    voice = VOICE_MAP.get(language, "vi-VN-HoaiMyNeural")
+    communicate = edge_tts.Communicate(
+        text=text,
+        voice=selected_voice
+    )
 
+    await communicate.save(output_path)
+
+
+def main():
     try:
-        os.makedirs(os.path.dirname(output_path), exist_ok=True)
+        if len(sys.argv) < 4:
+            print(json.dumps({
+                "success": False,
+                "error": "Thiếu tham số text, language hoặc outputPath"
+            }, ensure_ascii=False))
+            return
 
-        communicate = edge_tts.Communicate(text, voice)
-        await communicate.save(output_path)
+        text = sys.argv[1]
+        language = sys.argv[2]
+        output_path = sys.argv[3]
+        voice = sys.argv[4] if len(sys.argv) > 4 else ""
+
+        asyncio.run(create_tts(text, language, output_path, voice))
 
         print(json.dumps({
             "success": True,
-            "audioPath": output_path
+            "message": "Tạo file âm thanh thành công",
+            "outputPath": output_path,
+            "voice": voice
         }, ensure_ascii=False))
 
     except Exception as e:
@@ -47,5 +57,6 @@ async def main():
             "error": str(e)
         }, ensure_ascii=False))
 
+
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()

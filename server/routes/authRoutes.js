@@ -1,4 +1,7 @@
 const express = require("express");
+const passport = require("passport");
+const jwt = require("jsonwebtoken");
+
 const router = express.Router();
 
 const {
@@ -9,9 +12,28 @@ const {
 router.post("/register", register);
 router.post("/login", login);
 
-module.exports = router;
-const passport = require("passport");
-const jwt = require("jsonwebtoken");
+const createToken = (user) => {
+    return jwt.sign(
+        { id: user.id },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    );
+};
+
+const redirectWithUser = (res, token, user) => {
+    const userData = encodeURIComponent(
+        JSON.stringify({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            avatar: user.avatar || user.picture || null,
+        })
+    );
+
+    res.redirect(
+        `http://localhost:5173/oauth-success?token=${token}&user=${userData}`
+    );
+};
 
 router.get(
     "/google",
@@ -27,13 +49,9 @@ router.get(
         failureRedirect: "http://localhost:5173/",
     }),
     (req, res) => {
-        const token = jwt.sign(
-            { id: req.user.id },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
+        const token = createToken(req.user);
 
-        res.redirect(`http://localhost:5173/oauth-success?token=${token}`);
+        redirectWithUser(res, token, req.user);
     }
 );
 
@@ -51,12 +69,10 @@ router.get(
         failureRedirect: "http://localhost:5173/",
     }),
     (req, res) => {
-        const token = jwt.sign(
-            { id: req.user.id },
-            process.env.JWT_SECRET,
-            { expiresIn: "7d" }
-        );
+        const token = createToken(req.user);
 
-        res.redirect(`http://localhost:5173/oauth-success?token=${token}`);
+        redirectWithUser(res, token, req.user);
     }
 );
+
+module.exports = router;

@@ -22,6 +22,12 @@ app.use("/api/speech", require("./routes/speechRoutes"));
 app.use("/api/translate", require("./routes/translateRoutes"));
 app.use("/api/tts", require("./routes/ttsRoutes"));
 app.use("/uploads", express.static("uploads"));
+app.use("/whisper", express.static("whisper"));
+app.use("/api/realtime", require("./routes/realtimeRoutes"));
+app.use("/api/translate", require("./routes/translateRoutes"));
+app.use("/api/subtitle", require("./routes/subtitleRoutes"));
+app.use("/api/history", require("./routes/historyRoutes"));
+app.use("/uploads", express.static("uploads"));
 
 
 app.get("/", (req, res) => {

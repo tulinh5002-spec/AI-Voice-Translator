@@ -1,22 +1,91 @@
 .rt-page {
+    min-height: 100vh;
+    background: #f4f7fb;
     padding: 40px;
 }
 
 .rt-card {
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 30px;
-    padding: 36px;
-    border: 1px solid #e2e8f0;
-    box-shadow: 0 18px 50px rgba(15, 23, 42, 0.08);
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
 }
 
 .rt-card h1 {
-    font-size: 38px;
-    color: #0f172a;
+    font-size: 42px;
+    margin-bottom: 10px;
 }
 
 .rt-card p {
-    color: #64748b;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+.rt-controls {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.rt-select {
+    flex: 1;
+    height: 56px;
+    border-radius: 14px;
+    border: 1px solid #ddd;
+    padding: 0 16px;
+    font-size: 16px;
+}
+
+.rt-start-btn,
+.rt-stop-btn,
+.rt-speak-btn {
+    height: 56px;
+    border: none;
+    border-radius: 14px;
+    padding: 0 24px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.rt-start-btn {
+    background: #2563eb;
+}
+
+.rt-stop-btn {
+    background: #ef4444;
+}
+
+.rt-speak-btn {
+    background: #16a34a;
+    margin-top: 16px;
+}
+
+.rt-section {
+    margin-top: 30px;
+}
+
+.rt-section textarea {
+    width: 100%;
+    min-height: 180px;
+    border-radius: 16px;
+    border: 1px solid #ddd;
+    padding: 20px;
+    resize: none;
+    font-size: 16px;
+}
+
+.rt-clear-btn {
+    height: 56px;
+    border: none;
+    border-radius: 14px;
+    padding: 0 24px;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+    background: #64748b;
 }
 
 .rt-setting {
@@ -31,6 +100,7 @@
     border-radius: 16px;
     border: 1px solid #cbd5e1;
     padding: 0 16px;
+    font-size: 15px;
 }
 
 .rt-control {
@@ -90,6 +160,12 @@
     border: 1px solid #cbd5e1;
     padding: 16px;
     resize: vertical;
+}
+
+.rt-speak-btn {
+    width: 100%;
+    margin-top: 16px;
+    background: #16a34a;
 }
 
 @media (max-width: 900px) {

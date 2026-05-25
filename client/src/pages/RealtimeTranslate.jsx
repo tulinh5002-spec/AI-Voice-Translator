@@ -1,30 +1,169 @@
-import { useState } from "react";
-import { FaMicrophone, FaStop } from "react-icons/fa";
+import { useRef, useState } from "react";
+import api from "../api";
 import "../styles/RealtimeTranslate.css";
 
 function RealtimeTranslate() {
-    const [isRecording, setIsRecording] = useState(false);
+    const [listening, setListening] = useState(false);
+    const [transcript, setTranscript] = useState("");
+    const [translatedText, setTranslatedText] = useState("");
     const [sourceLanguage, setSourceLanguage] = useState("Vietnamese");
     const [targetLanguage, setTargetLanguage] = useState("English");
-    const [transcript, setTranscript] = useState("");
-    const [translated, setTranslated] = useState("");
+    const [loading, setLoading] = useState(false);
 
-    const handleStart = () => {
-        setIsRecording(true);
+    const recognitionRef = useRef(null);
+    const translateTimerRef = useRef(null);
 
-        setTranscript("Xin chào, đây là nội dung giọng nói được nhận diện realtime.");
-        setTranslated("Hello, this is the recognized realtime speech content.");
+    const speechLanguageMap = {
+        English: "en-US",
+        Vietnamese: "vi-VN",
+        Japanese: "ja-JP",
+        Korean: "ko-KR",
+        Chinese: "zh-CN",
+        French: "fr-FR",
     };
 
-    const handleStop = () => {
-        setIsRecording(false);
+    const handleTranslateRealtime = async (textValue) => {
+        if (!textValue.trim()) return;
+
+        try {
+            setLoading(true);
+
+            const user = JSON.parse(localStorage.getItem("user"));
+
+            const res = await api.post("/translate", {
+                text: textValue,
+                sourceLanguage,
+                targetLanguage,
+                userId: user?.id || null,
+                transcriptId: null,
+            });
+
+            const translated = res.data.translatedText;
+
+            setTranslatedText(translated);
+
+            try {
+                await api.post("/realtime/save", {
+                    sourceText: textValue,
+                    translatedText: translated,
+                    sourceLanguage,
+                    targetLanguage,
+                    userId: user?.id || null,
+                });
+            } catch (saveError) {
+                console.log("Lỗi lưu realtime DB:", saveError);
+            }
+        } catch (error) {
+            console.log("Lỗi dịch realtime:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const startListening = () => {
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
+
+        if (!SpeechRecognition) {
+            alert("Trình duyệt không hỗ trợ Speech Recognition");
+            return;
+        }
+
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
+        }
+
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = speechLanguageMap[sourceLanguage] || "vi-VN";
+        recognition.continuous = true;
+        recognition.interimResults = true;
+
+        recognition.onresult = (event) => {
+            let speechText = "";
+
+            for (let i = 0; i < event.results.length; i++) {
+                speechText += event.results[i][0].transcript + " ";
+            }
+
+            speechText = speechText.trim();
+
+            setTranscript(speechText);
+
+            if (!speechText) return;
+
+            if (translateTimerRef.current) {
+                clearTimeout(translateTimerRef.current);
+            }
+
+            translateTimerRef.current = setTimeout(() => {
+                handleTranslateRealtime(speechText);
+            }, 800);
+        };
+
+        recognition.onerror = (event) => {
+            console.log("Speech recognition error:", event.error);
+            alert("Lỗi micro hoặc nhận diện giọng nói: " + event.error);
+            setListening(false);
+        };
+
+        recognition.onend = () => {
+            setListening(false);
+        };
+
+        recognitionRef.current = recognition;
+        recognition.start();
+        setListening(true);
+    };
+
+    const stopListening = () => {
+        if (recognitionRef.current) {
+            recognitionRef.current.stop();
+            setListening(false);
+        }
+
+        if (translateTimerRef.current) {
+            clearTimeout(translateTimerRef.current);
+        }
+
+        if (transcript.trim()) {
+            handleTranslateRealtime(transcript);
+        }
+    };
+
+    const clearContent = () => {
+        setTranscript("");
+        setTranslatedText("");
+
+        if (translateTimerRef.current) {
+            clearTimeout(translateTimerRef.current);
+        }
+    };
+
+    const speakTranslation = () => {
+        if (!translatedText.trim()) {
+            alert("Không có bản dịch");
+            return;
+        }
+
+        const speech = new SpeechSynthesisUtterance(translatedText);
+
+        speech.lang = speechLanguageMap[targetLanguage] || "en-US";
+        speech.rate = 1;
+
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(speech);
     };
 
     return (
         <div className="rt-page">
             <div className="rt-card">
                 <h1>Dịch giọng nói thời gian thực</h1>
-                <p>Nhận diện giọng nói từ microphone và dịch trực tiếp.</p>
+
+                <p>
+                    Nhận diện giọng nói từ microphone và dịch trực tiếp.
+                </p>
 
                 <div className="rt-setting">
                     <select
@@ -35,6 +174,8 @@ function RealtimeTranslate() {
                         <option value="English">Tiếng Anh</option>
                         <option value="Japanese">Tiếng Nhật</option>
                         <option value="Korean">Tiếng Hàn</option>
+                        <option value="Chinese">Tiếng Trung</option>
+                        <option value="French">Tiếng Pháp</option>
                     </select>
 
                     <select
@@ -45,31 +186,52 @@ function RealtimeTranslate() {
                         <option value="Vietnamese">Tiếng Việt</option>
                         <option value="Japanese">Tiếng Nhật</option>
                         <option value="Korean">Tiếng Hàn</option>
+                        <option value="Chinese">Tiếng Trung</option>
+                        <option value="French">Tiếng Pháp</option>
                     </select>
                 </div>
 
                 <div className="rt-control">
-                    <div className={isRecording ? "rt-circle active" : "rt-circle"}>
+                    <div className={listening ? "rt-circle active" : "rt-circle"}>
                         <button
                             className="rt-btn"
-                            onClick={isRecording ? handleStop : handleStart}
+                            onClick={listening ? stopListening : startListening}
                         >
-                            {isRecording ? <FaStop /> : <FaMicrophone />}
+                            {listening ? "■" : "🎙️"}
                         </button>
                     </div>
 
-                    <h3>{isRecording ? "Đang ghi âm..." : "Nhấn để bắt đầu"}</h3>
+                    <h3>
+                        {listening
+                            ? "Đang nghe..."
+                            : loading
+                                ? "Đang dịch..."
+                                : "Nhấn để bắt đầu"}
+                    </h3>
+
+                    <button className="rt-clear-btn" onClick={clearContent}>
+                        Xóa nội dung
+                    </button>
                 </div>
 
                 <div className="rt-grid">
                     <div className="rt-result">
                         <h3>Transcript realtime</h3>
+
                         <textarea value={transcript} readOnly />
                     </div>
 
                     <div className="rt-result">
                         <h3>Bản dịch realtime</h3>
-                        <textarea value={translated} readOnly />
+
+                        <textarea value={translatedText} readOnly />
+
+                        <button
+                            className="rt-speak-btn"
+                            onClick={speakTranslation}
+                        >
+                            Đọc bản dịch
+                        </button>
                     </div>
                 </div>
             </div>

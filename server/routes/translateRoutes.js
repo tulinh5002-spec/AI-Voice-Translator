@@ -1,5 +1,4 @@
 const express = require("express");
-const { translate } = require("@vitalets/google-translate-api");
 const db = require("../config/db");
 
 const router = express.Router();
@@ -11,6 +10,44 @@ const languageMap = {
     Korean: "ko",
     Chinese: "zh-CN",
     French: "fr",
+};
+
+const languageNameMap = {
+    vi: "Vietnamese",
+    en: "English",
+    ja: "Japanese",
+    ko: "Korean",
+    zh: "Chinese",
+    "zh-CN": "Chinese",
+    fr: "French",
+};
+
+const translateText = async (text, targetCode) => {
+    const url =
+        "https://translate.googleapis.com/translate_a/single" +
+        `?client=gtx&sl=auto&tl=${targetCode}&dt=t&q=${encodeURIComponent(text)}`;
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error(`Translate request failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    const translatedText = data[0]
+        .map((item) => item[0])
+        .join("");
+
+    const detectedCode = data[2] || "auto";
+
+    return {
+        translatedText,
+        detectedLanguage:
+            languageNameMap[detectedCode] ||
+            detectedCode ||
+            "Auto",
+    };
 };
 
 router.post("/", async (req, res) => {
@@ -31,9 +68,9 @@ router.post("/", async (req, res) => {
 
         const to = languageMap[targetLanguage] || "en";
 
-        const result = await translate(text, { to });
+        const result = await translateText(text, to);
 
-        const translatedText = result.text;
+        const finalSourceLanguage = result.detectedLanguage;
 
         const sql = `
             INSERT INTO translations
@@ -53,15 +90,13 @@ router.post("/", async (req, res) => {
             [
                 userId || null,
                 transcriptId || null,
-                sourceLanguage || null,
+                finalSourceLanguage,
                 targetLanguage,
                 text,
-                translatedText,
+                result.translatedText,
             ],
             (err, data) => {
                 if (err) {
-                    console.log("Save translation error:", err);
-
                     return res.status(500).json({
                         message: "Dịch thành công nhưng lỗi lưu database",
                         error: err.message,
@@ -72,7 +107,9 @@ router.post("/", async (req, res) => {
                     success: true,
                     message: "Dịch và lưu database thành công",
                     translationId: data.insertId,
-                    translatedText,
+                    sourceLanguage: finalSourceLanguage,
+                    targetLanguage,
+                    translatedText: result.translatedText,
                 });
             }
         );

@@ -72,7 +72,7 @@ router.post("/upload", upload.single("file"), async (req, res) => {
 
                 const pythonProcess = spawn("py", [
                     pythonFile,
-                    audioPath,
+                    path.resolve(audioPath),
                 ]);
 
                 let stdout = "";
