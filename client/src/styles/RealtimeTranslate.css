@@ -1,26 +1,31 @@
 .rt-page {
+    width: 100%;
     min-height: 100vh;
-    background: #f4f7fb;
-    padding: 40px;
+    background: linear-gradient(135deg, #dbeafe, #f8fafc);
+    padding: 24px 34px;
 }
 
 .rt-card {
-    max-width: 1000px;
-    margin: auto;
-    background: white;
-    border-radius: 24px;
-    padding: 40px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.96);
+    border-radius: 34px;
+    padding: 42px;
+    border: 1px solid #dbeafe;
+    box-shadow: 0 18px 55px rgba(15, 23, 42, 0.08);
 }
 
 .rt-card h1 {
     font-size: 42px;
     margin-bottom: 10px;
+    color: #0f172a;
 }
 
 .rt-card p {
-    color: #666;
+    color: #64748b;
     margin-bottom: 30px;
+    font-size: 16px;
 }
 
 .rt-controls {
@@ -32,10 +37,11 @@
 .rt-select {
     flex: 1;
     height: 56px;
-    border-radius: 14px;
-    border: 1px solid #ddd;
+    border-radius: 16px;
+    border: 1px solid #cbd5e1;
     padding: 0 16px;
     font-size: 16px;
+    background: white;
 }
 
 .rt-start-btn,
@@ -43,7 +49,7 @@
 .rt-speak-btn {
     height: 56px;
     border: none;
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 0 24px;
     color: white;
     font-weight: 700;
@@ -51,7 +57,7 @@
 }
 
 .rt-start-btn {
-    background: #2563eb;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
 }
 
 .rt-stop-btn {
@@ -70,17 +76,18 @@
 .rt-section textarea {
     width: 100%;
     min-height: 180px;
-    border-radius: 16px;
-    border: 1px solid #ddd;
+    border-radius: 18px;
+    border: 1px solid #cbd5e1;
     padding: 20px;
     resize: none;
     font-size: 16px;
+    background: #f8fbff;
 }
 
 .rt-clear-btn {
     height: 56px;
     border: none;
-    border-radius: 14px;
+    border-radius: 16px;
     padding: 0 24px;
     color: white;
     font-weight: 700;
@@ -96,11 +103,12 @@
 }
 
 .rt-setting select {
-    height: 54px;
-    border-radius: 16px;
+    height: 58px;
+    border-radius: 18px;
     border: 1px solid #cbd5e1;
-    padding: 0 16px;
-    font-size: 15px;
+    padding: 0 18px;
+    font-size: 16px;
+    background: white;
 }
 
 .rt-control {
@@ -151,6 +159,13 @@
     border-radius: 24px;
     padding: 24px;
     border: 1px solid #e2e8f0;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+.rt-result h3 {
+    font-size: 20px;
+    color: #0f172a;
+    margin-bottom: 16px;
 }
 
 .rt-result textarea {
@@ -160,6 +175,8 @@
     border: 1px solid #cbd5e1;
     padding: 16px;
     resize: vertical;
+    font-size: 15px;
+    background: #f8fbff;
 }
 
 .rt-speak-btn {
@@ -169,6 +186,19 @@
 }
 
 @media (max-width: 900px) {
+
+    .rt-page {
+        padding: 18px;
+    }
+
+    .rt-card {
+        padding: 24px;
+        border-radius: 24px;
+    }
+
+    .rt-card h1 {
+        font-size: 34px;
+    }
 
     .rt-setting,
     .rt-grid {

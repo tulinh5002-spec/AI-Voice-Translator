@@ -1,6 +1,11 @@
 const express = require("express");
 const db = require("../config/db");
 
+const {
+    checkAIServiceEnabled,
+    saveAILog,
+} = require("../utils/aiService");
+
 const router = express.Router();
 
 const languageMap = {
@@ -10,6 +15,7 @@ const languageMap = {
     Korean: "ko",
     Chinese: "zh-CN",
     French: "fr",
+    German: "de",
 };
 
 const languageNameMap = {
@@ -20,12 +26,15 @@ const languageNameMap = {
     zh: "Chinese",
     "zh-CN": "Chinese",
     fr: "French",
+    de: "German",
 };
 
 const translateText = async (text, targetCode) => {
     const url =
         "https://translate.googleapis.com/translate_a/single" +
-        `?client=gtx&sl=auto&tl=${targetCode}&dt=t&q=${encodeURIComponent(text)}`;
+        `?client=gtx&sl=auto&tl=${targetCode}&dt=t&q=${encodeURIComponent(
+            text
+        )}`;
 
     const response = await fetch(url);
 
@@ -66,11 +75,28 @@ router.post("/", async (req, res) => {
             });
         }
 
+        try {
+            await checkAIServiceEnabled(
+                "google_translate",
+                "Google Translate"
+            );
+        } catch (serviceError) {
+            await saveAILog(
+                "Google Translate",
+                serviceError.message
+            );
+
+            return res.status(403).json({
+                message: serviceError.message,
+            });
+        }
+
         const to = languageMap[targetLanguage] || "en";
 
         const result = await translateText(text, to);
 
-        const finalSourceLanguage = result.detectedLanguage;
+        const finalSourceLanguage =
+            sourceLanguage || result.detectedLanguage;
 
         const sql = `
             INSERT INTO translations
@@ -95,8 +121,13 @@ router.post("/", async (req, res) => {
                 text,
                 result.translatedText,
             ],
-            (err, data) => {
+            async (err, data) => {
                 if (err) {
+                    await saveAILog(
+                        "Google Translate",
+                        `Dịch thành công nhưng lỗi lưu database: ${err.message}`
+                    );
+
                     return res.status(500).json({
                         message: "Dịch thành công nhưng lỗi lưu database",
                         error: err.message,
@@ -115,6 +146,11 @@ router.post("/", async (req, res) => {
         );
     } catch (error) {
         console.log("Translate error:", error);
+
+        await saveAILog(
+            "Google Translate",
+            error.message
+        );
 
         return res.status(500).json({
             message: "Lỗi khi dịch văn bản",

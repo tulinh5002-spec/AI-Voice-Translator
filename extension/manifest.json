@@ -1,0 +1,42 @@
+{
+    "manifest_version": 3,
+    "name": "AI Meeting Vietnamese Subtitle",
+    "version": "1.0.0",
+    "description": "Hiển thị phụ đề tiếng Việt trực tiếp trong Google Meet",
+    "permissions": [
+        "storage",
+        "activeTab",
+        "scripting",
+        "tabs"
+    ],
+    "host_permissions": [
+        "http://localhost:5173/*",
+        "http://localhost:5000/*",
+        "https://meet.google.com/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Vietnamese Subtitle"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "http://localhost:5173/*"
+            ],
+            "js": [
+                "web-sync.js"
+            ]
+        },
+        {
+            "matches": [
+                "https://meet.google.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "css": [
+                "style.css"
+            ]
+        }
+    ]
+}

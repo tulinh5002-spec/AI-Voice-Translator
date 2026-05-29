@@ -16,7 +16,6 @@ router.get("/:userId", async (req, res) => {
             });
         };
 
-        // Lịch sử dịch văn bản
         const translations = await getData(
             `
             SELECT 
@@ -33,7 +32,6 @@ router.get("/:userId", async (req, res) => {
             [userId]
         );
 
-        // File upload
         const files = await getData(
             `
             SELECT
@@ -49,7 +47,6 @@ router.get("/:userId", async (req, res) => {
             [userId]
         );
 
-        // Audio TTS
         const audios = await getData(
             `
             SELECT
@@ -65,7 +62,6 @@ router.get("/:userId", async (req, res) => {
             [userId]
         );
 
-        // Video subtitle
         const videos = await getData(
             `
             SELECT
@@ -81,7 +77,6 @@ router.get("/:userId", async (req, res) => {
             [userId]
         );
 
-        // Speech To Text
         const transcripts = await getData(
             `
             SELECT
@@ -95,7 +90,6 @@ router.get("/:userId", async (req, res) => {
             [userId]
         );
 
-        // Realtime Translate
         const realtimeTranslations = await getData(
             `
             SELECT
@@ -121,7 +115,6 @@ router.get("/:userId", async (req, res) => {
             transcripts,
             realtimeTranslations,
         });
-
     } catch (error) {
         console.log(error);
 
@@ -130,6 +123,29 @@ router.get("/:userId", async (req, res) => {
             error: error.message,
         });
     }
+});
+
+router.delete("/subtitle/:id", (req, res) => {
+    const { id } = req.params;
+
+    const sql = `
+        DELETE FROM subtitles
+        WHERE id = ?
+    `;
+
+    db.query(sql, [id], (err) => {
+        if (err) {
+            return res.status(500).json({
+                message: "Lỗi xóa video",
+                error: err.message,
+            });
+        }
+
+        return res.json({
+            success: true,
+            message: "Xóa video thành công",
+        });
+    });
 });
 
 module.exports = router;

@@ -1,0 +1,163 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+
+    font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+    font-size: 14px;
+
+    color: #0f172a;
+    background: #eef5ff;
+
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+body {
+    overflow: hidden;
+}
+
+.admin-layout {
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+    background: #eef5ff;
+}
+
+.admin-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    width: 270px;
+    height: 100vh;
+
+    padding: 28px 22px;
+
+    background: linear-gradient(180deg,
+            #2563eb,
+            #1e3a8a,
+            #0f172a);
+
+    display: flex;
+    flex-direction: column;
+
+    box-shadow: 8px 0 28px rgba(37, 99, 235, 0.16);
+    z-index: 100;
+}
+
+.admin-sidebar h2 {
+    margin: 0 0 32px;
+    color: white;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.admin-sidebar a,
+.admin-sidebar button {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    width: 100%;
+    min-height: 54px;
+
+    padding: 0 16px;
+    margin-bottom: 12px;
+
+    border: none;
+    border-radius: 16px;
+
+    background: transparent;
+    color: white;
+
+    text-decoration: none;
+
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.admin-sidebar a:hover,
+.admin-sidebar a.active,
+.admin-sidebar button:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateX(4px);
+}
+
+.admin-sidebar svg {
+    font-size: 21px;
+    flex-shrink: 0;
+}
+
+.admin-logout {
+    margin-top: auto !important;
+
+    background: white !important;
+    color: #1d4ed8 !important;
+
+    justify-content: center;
+
+    font-weight: 700;
+}
+
+.admin-page {
+    margin-left: 270px;
+    width: calc(100% - 270px);
+    height: 100vh;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    padding: 32px;
+
+    background: #eef5ff;
+}
+
+.admin-page::-webkit-scrollbar {
+    width: 10px;
+}
+
+.admin-page::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 999px;
+}
+
+@media (max-width: 900px) {
+    body {
+        overflow: auto;
+    }
+
+    .admin-layout {
+        flex-direction: column;
+        height: auto;
+        overflow: auto;
+    }
+
+    .admin-sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .admin-page {
+        margin-left: 0;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        padding: 20px;
+    }
+}

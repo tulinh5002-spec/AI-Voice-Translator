@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import api from "../api";
 import "../styles/RealtimeTranslate.css";
 
@@ -9,6 +9,7 @@ function RealtimeTranslate() {
     const [sourceLanguage, setSourceLanguage] = useState("Vietnamese");
     const [targetLanguage, setTargetLanguage] = useState("English");
     const [loading, setLoading] = useState(false);
+    const [languages, setLanguages] = useState([]);
 
     const recognitionRef = useRef(null);
     const translateTimerRef = useRef(null);
@@ -20,6 +21,42 @@ function RealtimeTranslate() {
         Korean: "ko-KR",
         Chinese: "zh-CN",
         French: "fr-FR",
+        German: "de-DE",
+    };
+
+    useEffect(() => {
+        fetchLanguages();
+    }, []);
+
+    const fetchLanguages = async () => {
+        try {
+            const res = await api.get("/languages");
+            const data = res.data.languages || [];
+
+            setLanguages(data);
+
+            if (data.length > 0) {
+                const vietnamese = data.find(
+                    (item) => item.language_name === "Vietnamese"
+                );
+
+                const english = data.find(
+                    (item) => item.language_name === "English"
+                );
+
+                setSourceLanguage(
+                    vietnamese?.language_name || data[0].language_name
+                );
+
+                setTargetLanguage(
+                    english?.language_name ||
+                    data[1]?.language_name ||
+                    data[0].language_name
+                );
+            }
+        } catch (error) {
+            console.log("LOAD LANGUAGES ERROR:", error);
+        }
     };
 
     const handleTranslateRealtime = async (textValue) => {
@@ -168,34 +205,52 @@ function RealtimeTranslate() {
                 <div className="rt-setting">
                     <select
                         value={sourceLanguage}
-                        onChange={(e) => setSourceLanguage(e.target.value)}
+                        onChange={(e) =>
+                            setSourceLanguage(e.target.value)
+                        }
                     >
-                        <option value="Vietnamese">Tiếng Việt</option>
-                        <option value="English">Tiếng Anh</option>
-                        <option value="Japanese">Tiếng Nhật</option>
-                        <option value="Korean">Tiếng Hàn</option>
-                        <option value="Chinese">Tiếng Trung</option>
-                        <option value="French">Tiếng Pháp</option>
+                        {languages.map((lang) => (
+                            <option
+                                key={lang.language_code}
+                                value={lang.language_name}
+                            >
+                                {lang.language_name}
+                            </option>
+                        ))}
                     </select>
 
                     <select
                         value={targetLanguage}
-                        onChange={(e) => setTargetLanguage(e.target.value)}
+                        onChange={(e) =>
+                            setTargetLanguage(e.target.value)
+                        }
                     >
-                        <option value="English">Tiếng Anh</option>
-                        <option value="Vietnamese">Tiếng Việt</option>
-                        <option value="Japanese">Tiếng Nhật</option>
-                        <option value="Korean">Tiếng Hàn</option>
-                        <option value="Chinese">Tiếng Trung</option>
-                        <option value="French">Tiếng Pháp</option>
+                        {languages.map((lang) => (
+                            <option
+                                key={lang.language_code}
+                                value={lang.language_name}
+                            >
+                                {lang.language_name}
+                            </option>
+                        ))}
                     </select>
                 </div>
 
                 <div className="rt-control">
-                    <div className={listening ? "rt-circle active" : "rt-circle"}>
+                    <div
+                        className={
+                            listening
+                                ? "rt-circle active"
+                                : "rt-circle"
+                        }
+                    >
                         <button
                             className="rt-btn"
-                            onClick={listening ? stopListening : startListening}
+                            onClick={
+                                listening
+                                    ? stopListening
+                                    : startListening
+                            }
                         >
                             {listening ? "■" : "🎙️"}
                         </button>
@@ -209,7 +264,10 @@ function RealtimeTranslate() {
                                 : "Nhấn để bắt đầu"}
                     </h3>
 
-                    <button className="rt-clear-btn" onClick={clearContent}>
+                    <button
+                        className="rt-clear-btn"
+                        onClick={clearContent}
+                    >
                         Xóa nội dung
                     </button>
                 </div>

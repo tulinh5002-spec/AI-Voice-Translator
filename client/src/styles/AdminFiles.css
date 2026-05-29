@@ -1,0 +1,237 @@
+.admin-files-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.admin-files-header h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.admin-files-header p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #64748b;
+}
+
+.admin-files-header button {
+    height: 46px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 14px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.admin-file-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.admin-file-filter button {
+    height: 42px;
+    padding: 0 18px;
+    border: none;
+    border-radius: 999px;
+    background: white;
+    color: #1e3a8a;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.admin-file-filter button.active {
+    background: #2563eb;
+    color: white;
+}
+
+.admin-files-card {
+    background: white;
+    border-radius: 22px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.admin-files-card-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.admin-files-card-title h2 {
+    margin: 0;
+    font-size: 21px;
+    color: #0f172a;
+}
+
+.admin-files-card-title span {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.admin-files-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-files-table-wrap table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.admin-files-table-wrap th {
+    background: #f8fafc;
+    color: #1e3a8a;
+    padding: 14px;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.admin-files-table-wrap td {
+    padding: 14px;
+    border-top: 1px solid #e2e8f0;
+    color: #334155;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.file-name-box {
+    max-width: 260px;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: #f8fbff;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.file-type {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 78px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.file-type.audio {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.file-type.video {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.file-type.subtitle {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.view-file-btn,
+.download-file-btn,
+.delete-file-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 38px;
+    padding: 0 13px;
+    margin-right: 8px;
+    margin-bottom: 6px;
+    border: none;
+    border-radius: 11px;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.view-file-btn {
+    background: #2563eb;
+}
+
+.download-file-btn {
+    background: #10b981;
+}
+
+.delete-file-btn {
+    background: #ef4444;
+}
+
+.admin-files-empty {
+    padding: 30px;
+    text-align: center;
+    color: #64748b;
+}
+
+.af-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.af-search,
+.af-date {
+    height: 44px;
+    border: 1px solid #dbe4f0;
+    border-radius: 14px;
+    padding: 0 16px;
+    font-size: 14px;
+    background: white;
+    outline: none;
+}
+
+.af-search {
+    width: 300px;
+}
+
+.af-date {
+    width: 160px;
+}
+
+.af-reset-btn {
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 14px;
+    background: #ef4444;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+@media (max-width: 900px) {
+    .admin-files-header {
+        flex-direction: column;
+    }
+
+    .admin-file-filter {
+        gap: 8px;
+    }
+}

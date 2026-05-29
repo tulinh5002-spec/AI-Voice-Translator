@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api";
 import "../styles/SpeechToText.css";
 
@@ -10,6 +10,26 @@ function SpeechToText() {
     const [transcriptId, setTranscriptId] = useState(null);
     const [loading, setLoading] = useState(false);
     const [translating, setTranslating] = useState(false);
+    const [languages, setLanguages] = useState([]);
+
+    useEffect(() => {
+        fetchLanguages();
+    }, []);
+
+    const fetchLanguages = async () => {
+        try {
+            const res = await api.get("/languages");
+            const data = res.data.languages || [];
+
+            setLanguages(data);
+
+            if (data.length > 0) {
+                setTargetLanguage(data[0].language_name);
+            }
+        } catch (error) {
+            console.log("LOAD LANGUAGES ERROR:", error);
+        }
+    };
 
     const handleUpload = async () => {
         if (!file) {
@@ -34,10 +54,7 @@ function SpeechToText() {
             setTranscriptId(res.data.transcriptId);
         } catch (error) {
             console.log(error);
-            alert(
-                error.response?.data?.message ||
-                "Lỗi khi chuyển giọng nói thành văn bản"
-            );
+            alert(error.response?.data?.message || "Lỗi khi chuyển giọng nói thành văn bản");
         } finally {
             setLoading(false);
         }
@@ -65,10 +82,7 @@ function SpeechToText() {
             setTranslatedText(res.data.translatedText);
         } catch (error) {
             console.log(error);
-            alert(
-                error.response?.data?.message ||
-                "Lỗi khi dịch transcript"
-            );
+            alert(error.response?.data?.message || "Lỗi khi dịch transcript");
         } finally {
             setTranslating(false);
         }
@@ -96,11 +110,7 @@ function SpeechToText() {
                 <div className="stt-result">
                     <h3>Transcript</h3>
 
-                    <textarea
-                        className="stt-textarea"
-                        value={transcript}
-                        readOnly
-                    />
+                    <textarea className="stt-textarea" value={transcript} readOnly />
 
                     <div className="stt-translate-row">
                         <select
@@ -108,12 +118,11 @@ function SpeechToText() {
                             value={targetLanguage}
                             onChange={(e) => setTargetLanguage(e.target.value)}
                         >
-                            <option value="English">Tiếng Anh</option>
-                            <option value="Vietnamese">Tiếng Việt</option>
-                            <option value="Japanese">Tiếng Nhật</option>
-                            <option value="Korean">Tiếng Hàn</option>
-                            <option value="Chinese">Tiếng Trung</option>
-                            <option value="French">Tiếng Pháp</option>
+                            {languages.map((lang) => (
+                                <option key={lang.language_code} value={lang.language_name}>
+                                    {lang.language_name}
+                                </option>
+                            ))}
                         </select>
 
                         <button className="stt-small-btn" onClick={handleTranslate}>
@@ -123,11 +132,7 @@ function SpeechToText() {
 
                     <h3>Bản dịch</h3>
 
-                    <textarea
-                        className="stt-textarea"
-                        value={translatedText}
-                        readOnly
-                    />
+                    <textarea className="stt-textarea" value={translatedText} readOnly />
                 </div>
             </div>
         </div>

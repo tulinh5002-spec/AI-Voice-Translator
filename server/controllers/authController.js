@@ -33,24 +33,31 @@ exports.register = async (req, res) => {
 
             const hashedPassword = await bcrypt.hash(password, 10);
 
-            const insertSql =
-                "INSERT INTO users (full_name, email, password) VALUES (?, ?, ?)";
+            const insertSql = `
+                INSERT INTO users 
+                (full_name, email, password, role) 
+                VALUES (?, ?, ?, ?)
+            `;
 
-            db.query(insertSql, [fullName, email, hashedPassword], (err, data) => {
-                if (err) {
-                    console.log("INSERT USER ERROR:", err);
-                    return res.status(500).json({
-                        message: "Lỗi lưu tài khoản vào database",
-                        error: err,
+            db.query(
+                insertSql,
+                [fullName, email, hashedPassword, "user"],
+                (err, data) => {
+                    if (err) {
+                        console.log("INSERT USER ERROR:", err);
+                        return res.status(500).json({
+                            message: "Lỗi lưu tài khoản vào database",
+                            error: err,
+                        });
+                    }
+
+                    return res.status(201).json({
+                        success: true,
+                        message: "Đăng ký thành công",
+                        userId: data.insertId,
                     });
                 }
-
-                return res.status(201).json({
-                    success: true,
-                    message: "Đăng ký thành công",
-                    userId: data.insertId,
-                });
-            });
+            );
         });
     } catch (error) {
         console.log("REGISTER SERVER ERROR:", error);
@@ -73,7 +80,17 @@ exports.login = (req, res) => {
             });
         }
 
-        const sql = "SELECT * FROM users WHERE email = ?";
+        const sql = `
+            SELECT 
+                id,
+                full_name,
+                email,
+                password,
+                avatar,
+                role
+            FROM users 
+            WHERE email = ?
+        `;
 
         db.query(sql, [email], async (err, result) => {
             if (err) {
@@ -92,7 +109,10 @@ exports.login = (req, res) => {
 
             const user = result[0];
 
-            const isMatch = await bcrypt.compare(password, user.password);
+            const isMatch = await bcrypt.compare(
+                password,
+                user.password
+            );
 
             if (!isMatch) {
                 return res.status(400).json({
@@ -104,6 +124,7 @@ exports.login = (req, res) => {
                 {
                     id: user.id,
                     email: user.email,
+                    role: user.role || "user",
                 },
                 process.env.JWT_SECRET,
                 {
@@ -117,8 +138,11 @@ exports.login = (req, res) => {
                 token,
                 user: {
                     id: user.id,
+                    full_name: user.full_name,
                     fullName: user.full_name,
                     email: user.email,
+                    avatar: user.avatar,
+                    role: user.role || "user",
                 },
             });
         });

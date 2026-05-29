@@ -6,7 +6,6 @@ import edge_tts
 sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
-
 voice_map = {
     "Vietnamese": "vi-VN-HoaiMyNeural",
     "English": "en-US-JennyNeural",
@@ -14,11 +13,17 @@ voice_map = {
     "Korean": "ko-KR-SunHiNeural",
     "Chinese": "zh-CN-XiaoxiaoNeural",
     "French": "fr-FR-DeniseNeural",
+    "German": "de-DE-KatjaNeural",
 }
 
 
 async def create_tts(text, language, output_path, voice):
-    selected_voice = voice or voice_map.get(language, "vi-VN-HoaiMyNeural")
+    selected_voice = ""
+
+    if voice and voice.strip():
+        selected_voice = voice.strip()
+    else:
+        selected_voice = voice_map.get(language, "vi-VN-HoaiMyNeural")
 
     communicate = edge_tts.Communicate(
         text=text,
@@ -26,6 +31,8 @@ async def create_tts(text, language, output_path, voice):
     )
 
     await communicate.save(output_path)
+
+    return selected_voice
 
 
 def main():
@@ -42,13 +49,15 @@ def main():
         output_path = sys.argv[3]
         voice = sys.argv[4] if len(sys.argv) > 4 else ""
 
-        asyncio.run(create_tts(text, language, output_path, voice))
+        used_voice = asyncio.run(
+            create_tts(text, language, output_path, voice)
+        )
 
         print(json.dumps({
             "success": True,
             "message": "Tạo file âm thanh thành công",
             "outputPath": output_path,
-            "voice": voice
+            "voice": used_voice
         }, ensure_ascii=False))
 
     except Exception as e:

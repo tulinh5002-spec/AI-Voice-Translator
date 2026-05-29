@@ -1,0 +1,384 @@
+* {
+    box-sizing: border-box;
+}
+
+.admin-ai-page {
+    overflow-x: hidden;
+}
+
+.admin-ai-page,
+.admin-ai-page * {
+    font-family: "Segoe UI", Arial, sans-serif;
+    letter-spacing: 0;
+    line-height: 1.45;
+}
+
+.admin-ai-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.admin-ai-header h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.admin-ai-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.admin-ai-header button {
+    height: 46px;
+    padding: 0 22px;
+    border: none;
+    border-radius: 14px;
+    background: #2563eb;
+    color: white;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.ai-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.ai-stat-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.ai-stat-card span {
+    display: block;
+    margin-bottom: 10px;
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.ai-stat-card b {
+    font-size: 32px;
+    font-weight: 700;
+    color: #2563eb;
+}
+
+.ai-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.ai-service-card,
+.ai-config-card,
+.ai-log-card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.ai-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.ai-card-top h2,
+.ai-config-card h2,
+.ai-log-title h2 {
+    margin: 0;
+    font-size: 21px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.ai-service-card p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ai-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.ai-status.online {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.ai-status.offline,
+.ai-status.error {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ai-status.warning {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.ai-status.loading {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.ai-status.disabled {
+    background: #e5e7eb;
+    color: #475569;
+}
+
+.ai-status.unknown {
+    background: #eff6ff;
+    color: #2563eb;
+}
+
+.ai-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.ai-meta div {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 12px 14px;
+}
+
+.ai-meta span {
+    display: block;
+    margin-bottom: 5px;
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.ai-meta b {
+    display: block;
+    color: #0f172a;
+    font-size: 14px;
+    font-weight: 600;
+    word-break: break-word;
+}
+
+.ai-card-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.ai-on-btn,
+.ai-off-btn,
+.ai-check-btn,
+.ai-save-btn,
+.ai-model-btn,
+.log-resolve-btn {
+    height: 40px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ai-on-btn {
+    background: #16a34a;
+}
+
+.ai-off-btn {
+    background: #ef4444;
+}
+
+.ai-check-btn {
+    background: #2563eb;
+}
+
+.ai-save-btn {
+    background: #10b981;
+}
+
+.ai-model-btn {
+    background: #6366f1;
+}
+
+.log-resolve-btn {
+    background: #2563eb;
+}
+
+.ai-error-box {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #fff7ed;
+    color: #c2410c;
+    font-size: 13px;
+}
+
+.ai-config-card,
+.ai-log-card {
+    overflow-x: auto;
+    margin-bottom: 24px;
+}
+
+.ai-config-card h2,
+.ai-log-title {
+    margin-bottom: 16px;
+}
+
+.ai-config-card table,
+.ai-log-card table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.ai-config-card th,
+.ai-log-card th {
+    background: #f8fafc;
+    padding: 14px;
+    text-align: left;
+    color: #1e3a8a;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ai-config-card td,
+.ai-log-card td {
+    padding: 14px;
+    border-top: 1px solid #e2e8f0;
+    vertical-align: middle;
+    font-size: 14px;
+    color: #334155;
+}
+
+.ai-config-card input {
+    width: 100%;
+    height: 42px;
+    border: 1px solid #dbe4f0;
+    border-radius: 12px;
+    padding: 0 14px;
+    outline: none;
+    font-size: 14px;
+}
+
+.api-key-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.api-key-box input {
+    flex: 1;
+}
+
+.api-key-box button {
+    width: 42px;
+    height: 42px;
+    border: none;
+    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    cursor: pointer;
+}
+
+.ai-config-card td:last-child {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.ai-config-card td:last-child button {
+    width: 110px;
+}
+
+.ai-log-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-log-title span {
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: #eff6ff;
+    color: #2563eb;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.log-status {
+    display: inline-flex;
+    padding: 7px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.log-status.resolved {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.log-status.unresolved {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.ai-empty-log {
+    text-align: center;
+    padding: 28px !important;
+    color: #64748b;
+}
+
+@media (max-width: 1200px) {
+
+    .ai-overview-grid,
+    .ai-stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .admin-ai-header {
+        flex-direction: column;
+    }
+
+    .ai-overview-grid,
+    .ai-stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-ai-header h1 {
+        font-size: 26px;
+    }
+}

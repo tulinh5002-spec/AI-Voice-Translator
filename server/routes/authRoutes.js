@@ -14,7 +14,10 @@ router.post("/login", login);
 
 const createToken = (user) => {
     return jwt.sign(
-        { id: user.id },
+        {
+            id: user.id,
+            role: user.role || "user",
+        },
         process.env.JWT_SECRET,
         { expiresIn: "7d" }
     );
@@ -24,9 +27,11 @@ const redirectWithUser = (res, token, user) => {
     const userData = encodeURIComponent(
         JSON.stringify({
             id: user.id,
-            name: user.name,
+            full_name: user.full_name || user.name || "",
+            name: user.name || user.full_name || "",
             email: user.email,
             avatar: user.avatar || user.picture || null,
+            role: user.role || "user",
         })
     );
 

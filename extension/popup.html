@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Vietnamese Subtitle</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="popup-body">
+    <h2>Phụ đề tiếng Việt</h2>
+
+    <p>
+        Bật tiện ích khi đang ở Google Meet để hiển thị phụ đề tiếng Việt.
+    </p>
+
+    <p id="userStatus">
+        Đang kiểm tra tài khoản...
+    </p>
+
+    <label>Ngôn ngữ gốc</label>
+    <select id="sourceLanguage">
+        <option value="auto">Tự động nhận diện</option>
+        <option value="en-US">English</option>
+        <option value="vi-VN">Vietnamese</option>
+        <option value="ja-JP">Japanese</option>
+        <option value="ko-KR">Korean</option>
+        <option value="zh-CN">Chinese</option>
+        <option value="fr-FR">French</option>
+    </select>
+
+    <label>Ngôn ngữ dịch</label>
+    <select id="targetLanguage">
+        <option value="Vietnamese">Vietnamese</option>
+        <option value="English">English</option>
+        <option value="Japanese">Japanese</option>
+        <option value="Korean">Korean</option>
+        <option value="Chinese">Chinese</option>
+        <option value="French">French</option>
+    </select>
+
+    <button id="startBtn">
+        Bật phụ đề
+    </button>
+
+    <button id="stopBtn">
+        Tắt phụ đề
+    </button>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>

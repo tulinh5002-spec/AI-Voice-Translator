@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api";
 import "../styles/Translate.css";
 
@@ -8,6 +8,27 @@ function Translate() {
     const [targetLanguage, setTargetLanguage] = useState("English");
     const [translatedText, setTranslatedText] = useState("");
     const [loading, setLoading] = useState(false);
+    const [languages, setLanguages] = useState([]);
+
+    useEffect(() => {
+        fetchLanguages();
+    }, []);
+
+    const fetchLanguages = async () => {
+        try {
+            const res = await api.get("/languages");
+            const data = res.data.languages || [];
+
+            setLanguages(data);
+
+            if (data.length > 0) {
+                setSourceLanguage(data[0].language_name);
+                setTargetLanguage(data[1]?.language_name || data[0].language_name);
+            }
+        } catch (error) {
+            console.log("LOAD LANGUAGES ERROR:", error);
+        }
+    };
 
     const handleTranslate = async () => {
         if (!text.trim()) {
@@ -31,10 +52,7 @@ function Translate() {
             setTranslatedText(res.data.translatedText);
         } catch (error) {
             console.log(error);
-            alert(
-                error.response?.data?.message ||
-                "Lỗi khi dịch văn bản"
-            );
+            alert(error.response?.data?.message || "Lỗi khi dịch văn bản");
         } finally {
             setLoading(false);
         }
@@ -62,12 +80,11 @@ function Translate() {
                             value={sourceLanguage}
                             onChange={(e) => setSourceLanguage(e.target.value)}
                         >
-                            <option value="Vietnamese">Tiếng Việt</option>
-                            <option value="English">Tiếng Anh</option>
-                            <option value="Japanese">Tiếng Nhật</option>
-                            <option value="Korean">Tiếng Hàn</option>
-                            <option value="Chinese">Tiếng Trung</option>
-                            <option value="French">Tiếng Pháp</option>
+                            {languages.map((lang) => (
+                                <option key={lang.language_code} value={lang.language_name}>
+                                    {lang.language_name}
+                                </option>
+                            ))}
                         </select>
 
                         <select
@@ -75,12 +92,11 @@ function Translate() {
                             value={targetLanguage}
                             onChange={(e) => setTargetLanguage(e.target.value)}
                         >
-                            <option value="English">Tiếng Anh</option>
-                            <option value="Vietnamese">Tiếng Việt</option>
-                            <option value="Japanese">Tiếng Nhật</option>
-                            <option value="Korean">Tiếng Hàn</option>
-                            <option value="Chinese">Tiếng Trung</option>
-                            <option value="French">Tiếng Pháp</option>
+                            {languages.map((lang) => (
+                                <option key={lang.language_code} value={lang.language_name}>
+                                    {lang.language_name}
+                                </option>
+                            ))}
                         </select>
 
                         <button className="trans-btn" onClick={handleTranslate}>
@@ -90,12 +106,7 @@ function Translate() {
 
                     <div className="trans-box">
                         <h3>Bản dịch</h3>
-
-                        <textarea
-                            className="trans-textarea"
-                            value={translatedText}
-                            readOnly
-                        />
+                        <textarea className="trans-textarea" value={translatedText} readOnly />
                     </div>
                 </div>
             </div>

@@ -58,7 +58,14 @@ function Login() {
             localStorage.setItem("user", JSON.stringify(user));
 
             alert(res.data.message || "Đăng nhập thành công");
-            navigate("/dashboard");
+
+            if (user.role === "admin") {
+                localStorage.setItem("adminToken", token || "");
+                localStorage.setItem("admin", JSON.stringify(user));
+                navigate("/admin/dashboard");
+            } else {
+                navigate("/dashboard");
+            }
         } catch (error) {
             console.log(error);
             alert(error.response?.data?.message || "Đăng nhập thất bại");

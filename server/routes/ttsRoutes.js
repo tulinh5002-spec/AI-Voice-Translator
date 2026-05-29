@@ -13,6 +13,16 @@ const languageMap = {
     Korean: "ko",
     Chinese: "zh",
     French: "fr",
+    German: "de",
+};
+
+const getData = (sql, params = []) => {
+    return new Promise((resolve, reject) => {
+        db.query(sql, params, (err, data) => {
+            if (err) reject(err);
+            else resolve(data);
+        });
+    });
 };
 
 const translateText = async (text, targetLanguage) => {
@@ -39,16 +49,48 @@ const translateText = async (text, targetLanguage) => {
     return data[0].map((item) => item[0]).join("");
 };
 
+const getEdgeTTSConfig = async () => {
+    const result = await getData(`
+        SELECT is_enabled, voice_using, model_using
+        FROM ai_services
+        WHERE service_key = 'edge_tts'
+        LIMIT 1
+    `);
+
+    if (result.length === 0) {
+        return {
+            is_enabled: 1,
+            voice_using: "",
+            model_using: "Edge TTS Neural",
+        };
+    }
+
+    return result[0];
+};
+
 router.post("/", async (req, res) => {
     const { text, language, voice, userId } = req.body;
 
-    if (!text) {
+    if (!text || !text.trim()) {
         return res.status(400).json({
             message: "Thiếu văn bản cần tạo giọng nói",
         });
     }
 
     try {
+        const edgeConfig = await getEdgeTTSConfig();
+
+        if (!edgeConfig.is_enabled) {
+            return res.status(403).json({
+                message: "Service Edge TTS đang bị tắt bởi admin",
+            });
+        }
+
+        const finalVoice =
+            edgeConfig.voice_using ||
+            voice ||
+            "vi-VN-HoaiMyNeural";
+
         const audioDir = path.join(__dirname, "..", "uploads", "tts");
 
         if (!fs.existsSync(audioDir)) {
@@ -72,7 +114,7 @@ router.post("/", async (req, res) => {
             translatedText,
             language,
             outputPath,
-            voice || "",
+            finalVoice,
         ]);
 
         let stdout = "";
@@ -94,7 +136,7 @@ router.post("/", async (req, res) => {
             });
         });
 
-        pythonProcess.on("close", (code) => {
+        pythonProcess.on("close", async (code) => {
             if (code !== 0) {
                 return res.status(500).json({
                     message: "Lỗi chạy Python TTS",
@@ -114,31 +156,48 @@ router.post("/", async (req, res) => {
 
                 const audioUrl = `/uploads/tts/${fileName}`;
 
-                const sql = `
+                const insertTtsSql = `
                     INSERT INTO tts_files
                     (user_id, text_content, language, audio_path)
                     VALUES (?, ?, ?, ?)
                 `;
 
                 db.query(
-                    sql,
+                    insertTtsSql,
                     [userId || null, translatedText, language, audioUrl],
-                    (err, data) => {
+                    async (err, data) => {
                         if (err) {
                             return res.status(500).json({
-                                message:
-                                    "Tạo audio thành công nhưng lỗi lưu database",
+                                message: "Tạo audio thành công nhưng lỗi lưu database",
                                 error: err.message,
                             });
                         }
 
-                        return res.json({
-                            success: true,
-                            message: "Tạo file âm thanh thành công",
-                            ttsId: data.insertId,
-                            audioUrl,
-                            translatedText,
-                        });
+                        const mediaSql = `
+                            INSERT INTO media_files
+                            (user_id, file_name, file_path, file_type)
+                            VALUES (?, ?, ?, ?)
+                        `;
+
+                        db.query(
+                            mediaSql,
+                            [userId || null, fileName, outputPath, "audio"],
+                            (mediaErr) => {
+                                if (mediaErr) {
+                                    console.log("SAVE TTS MEDIA ERROR:", mediaErr.message);
+                                }
+
+                                return res.json({
+                                    success: true,
+                                    message: "Tạo file âm thanh thành công",
+                                    ttsId: data.insertId,
+                                    audioUrl,
+                                    translatedText,
+                                    voice: finalVoice,
+                                    model: edgeConfig.model_using || "Edge TTS Neural",
+                                });
+                            }
+                        );
                     }
                 );
             } catch (err) {

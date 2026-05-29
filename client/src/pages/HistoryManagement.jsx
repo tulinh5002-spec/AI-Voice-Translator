@@ -16,6 +16,11 @@ function HistoryManagement() {
 
     const [expandedCell, setExpandedCell] = useState(null);
 
+    const [dateFilter, setDateFilter] = useState({
+        from: "",
+        to: "",
+    });
+
     const tabs = [
         { key: "translations", label: "Lịch sử dịch" },
         { key: "files", label: "File đã upload" },
@@ -48,10 +53,15 @@ function HistoryManagement() {
         return `http://localhost:5000/${normalized.replace(/^\/+/, "")}`;
     };
 
-    const isVideoFile = (filePath) => {
+    const isExportVideoFile = (filePath) => {
         if (!filePath) return false;
 
-        return /\.(mp4|webm|ogg|mov|mkv)$/i.test(filePath);
+        const normalized = filePath.replace(/\\/g, "/");
+
+        return (
+            normalized.includes("/uploads/exports/") &&
+            /\.(mp4|webm|ogg|mov|mkv)$/i.test(normalized)
+        );
     };
 
     const getVideoPath = (item) => {
@@ -64,6 +74,36 @@ function HistoryManagement() {
             item.subtitle_file ||
             ""
         );
+    };
+
+    const filterByDate = (list) => {
+        if (!dateFilter.from && !dateFilter.to) {
+            return list;
+        }
+
+        return list.filter((item) => {
+            if (!item.created_at) return false;
+
+            const itemDate = new Date(item.created_at);
+            const fromDate = dateFilter.from
+                ? new Date(`${dateFilter.from}T00:00:00`)
+                : null;
+            const toDate = dateFilter.to
+                ? new Date(`${dateFilter.to}T23:59:59`)
+                : null;
+
+            if (fromDate && itemDate < fromDate) return false;
+            if (toDate && itemDate > toDate) return false;
+
+            return true;
+        });
+    };
+
+    const handleClearFilter = () => {
+        setDateFilter({
+            from: "",
+            to: "",
+        });
     };
 
     const handleEditVideo = (item) => {
@@ -104,11 +144,6 @@ function HistoryManagement() {
             const userId = getUserId();
 
             if (!userId) {
-                console.log(
-                    "USER LOCALSTORAGE:",
-                    localStorage.getItem("user")
-                );
-
                 alert("Không tìm thấy user. Vui lòng đăng nhập lại.");
                 return;
             }
@@ -136,6 +171,16 @@ function HistoryManagement() {
         fetchHistory();
     }, []);
 
+    const filteredTranslations = filterByDate(translations);
+    const filteredFiles = filterByDate(files);
+    const filteredAudios = filterByDate(audios);
+
+    const exportedVideos = filterByDate(
+        videos.filter((item) =>
+            isExportVideoFile(getVideoPath(item))
+        )
+    );
+
     return (
         <div className="history-page">
             <div className="history-card">
@@ -145,6 +190,40 @@ function HistoryManagement() {
                     Xem lại lịch sử dịch, file đã upload,
                     audio đã tạo và video đã xử lý.
                 </p>
+
+                <div className="history-filter">
+                    <div>
+                        <label>Từ ngày</label>
+                        <input
+                            type="date"
+                            value={dateFilter.from}
+                            onChange={(e) =>
+                                setDateFilter({
+                                    ...dateFilter,
+                                    from: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+
+                    <div>
+                        <label>Đến ngày</label>
+                        <input
+                            type="date"
+                            value={dateFilter.to}
+                            onChange={(e) =>
+                                setDateFilter({
+                                    ...dateFilter,
+                                    to: e.target.value,
+                                })
+                            }
+                        />
+                    </div>
+
+                    <button onClick={handleClearFilter}>
+                        Xóa lọc
+                    </button>
+                </div>
 
                 <div className="history-tabs">
                     {tabs.map((tab) => (
@@ -172,9 +251,9 @@ function HistoryManagement() {
                     <div className="history-section">
                         <h3>Lịch sử dịch</h3>
 
-                        {translations.length === 0 ? (
+                        {filteredTranslations.length === 0 ? (
                             <p className="empty-history">
-                                Chưa có lịch sử dịch
+                                Không có lịch sử dịch phù hợp
                             </p>
                         ) : (
                             <table className="history-table">
@@ -189,20 +268,18 @@ function HistoryManagement() {
                                 </thead>
 
                                 <tbody>
-                                    {translations.map((item) => (
+                                    {filteredTranslations.map((item) => (
                                         <tr key={item.id}>
                                             <td>
                                                 <div
                                                     className={
-                                                        expandedCell ===
-                                                            `source-${item.id}`
+                                                        expandedCell === `source-${item.id}`
                                                             ? "history-text expanded"
                                                             : "history-text"
                                                     }
                                                     onDoubleClick={() =>
                                                         setExpandedCell(
-                                                            expandedCell ===
-                                                                `source-${item.id}`
+                                                            expandedCell === `source-${item.id}`
                                                                 ? null
                                                                 : `source-${item.id}`
                                                         )
@@ -215,15 +292,13 @@ function HistoryManagement() {
                                             <td>
                                                 <div
                                                     className={
-                                                        expandedCell ===
-                                                            `translated-${item.id}`
+                                                        expandedCell === `translated-${item.id}`
                                                             ? "history-text expanded"
                                                             : "history-text"
                                                     }
                                                     onDoubleClick={() =>
                                                         setExpandedCell(
-                                                            expandedCell ===
-                                                                `translated-${item.id}`
+                                                            expandedCell === `translated-${item.id}`
                                                                 ? null
                                                                 : `translated-${item.id}`
                                                         )
@@ -248,9 +323,9 @@ function HistoryManagement() {
                     <div className="history-section">
                         <h3>File đã upload</h3>
 
-                        {files.length === 0 ? (
+                        {filteredFiles.length === 0 ? (
                             <p className="empty-history">
-                                Chưa có file upload
+                                Không có file phù hợp
                             </p>
                         ) : (
                             <table className="history-table">
@@ -264,16 +339,14 @@ function HistoryManagement() {
                                 </thead>
 
                                 <tbody>
-                                    {files.map((item) => (
+                                    {filteredFiles.map((item) => (
                                         <tr key={item.id}>
                                             <td>{item.file_name}</td>
                                             <td>{item.file_type}</td>
                                             <td>
                                                 {item.file_path ? (
                                                     <a
-                                                        href={getFileUrl(
-                                                            item.file_path
-                                                        )}
+                                                        href={getFileUrl(item.file_path)}
                                                         target="_blank"
                                                         rel="noreferrer"
                                                     >
@@ -296,13 +369,13 @@ function HistoryManagement() {
                     <div className="history-section">
                         <h3>Audio đã tạo</h3>
 
-                        {audios.length === 0 ? (
+                        {filteredAudios.length === 0 ? (
                             <p className="empty-history">
-                                Chưa có audio
+                                Không có audio phù hợp
                             </p>
                         ) : (
                             <div className="history-list">
-                                {audios.map((item) => (
+                                {filteredAudios.map((item) => (
                                     <div
                                         className="history-item"
                                         key={item.id}
@@ -314,9 +387,7 @@ function HistoryManagement() {
                                         {item.audio_path && (
                                             <audio
                                                 controls
-                                                src={getFileUrl(
-                                                    item.audio_path
-                                                )}
+                                                src={getFileUrl(item.audio_path)}
                                             />
                                         )}
 
@@ -332,13 +403,13 @@ function HistoryManagement() {
                     <div className="history-section">
                         <h3>Video đã xử lý</h3>
 
-                        {videos.length === 0 ? (
+                        {exportedVideos.length === 0 ? (
                             <p className="empty-history">
-                                Chưa có video xử lý
+                                Không có video phù hợp
                             </p>
                         ) : (
                             <div className="history-list">
-                                {videos.map((item) => {
+                                {exportedVideos.map((item) => {
                                     const videoPath = getVideoPath(item);
                                     const videoUrl = getFileUrl(videoPath);
 
@@ -349,18 +420,11 @@ function HistoryManagement() {
                                         >
                                             <h4>{item.language}</h4>
 
-                                            {videoPath &&
-                                                isVideoFile(videoPath) ? (
-                                                <video
-                                                    className="history-video"
-                                                    controls
-                                                    src={videoUrl}
-                                                />
-                                            ) : (
-                                                <p className="empty-history">
-                                                    Chưa có file video để hiển thị
-                                                </p>
-                                            )}
+                                            <video
+                                                className="history-video"
+                                                controls
+                                                src={videoUrl}
+                                            />
 
                                             <div className="history-video-actions">
                                                 <button
@@ -372,48 +436,23 @@ function HistoryManagement() {
                                                     Chỉnh sửa
                                                 </button>
 
-                                                {videoPath && (
-                                                    <a
-                                                        href={videoUrl}
-                                                        download
-                                                        className="download-btn"
-                                                    >
-                                                        Tải video
-                                                    </a>
-                                                )}
+                                                <a
+                                                    href={videoUrl}
+                                                    download
+                                                    className="download-btn"
+                                                >
+                                                    Tải video
+                                                </a>
 
                                                 <button
                                                     className="delete-btn"
                                                     onClick={() =>
-                                                        handleDeleteVideo(
-                                                            item.id
-                                                        )
+                                                        handleDeleteVideo(item.id)
                                                     }
                                                 >
                                                     Xóa
                                                 </button>
                                             </div>
-
-                                            {item.subtitle_text && (
-                                                <div
-                                                    className={
-                                                        expandedCell ===
-                                                            `subtitle-${item.id}`
-                                                            ? "history-text expanded"
-                                                            : "history-text"
-                                                    }
-                                                    onDoubleClick={() =>
-                                                        setExpandedCell(
-                                                            expandedCell ===
-                                                                `subtitle-${item.id}`
-                                                                ? null
-                                                                : `subtitle-${item.id}`
-                                                        )
-                                                    }
-                                                >
-                                                    {item.subtitle_text}
-                                                </div>
-                                            )}
 
                                             <span>{item.created_at}</span>
                                         </div>

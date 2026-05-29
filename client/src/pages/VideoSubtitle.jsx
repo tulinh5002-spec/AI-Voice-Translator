@@ -1,9 +1,11 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import api from "../api";
 import "../styles/VideoSubtitle.css";
 
 function VideoSubtitle() {
     const videoRef = useRef(null);
+    const location = useLocation();
 
     const [video, setVideo] = useState(null);
     const [videoURL, setVideoURL] = useState("");
@@ -12,6 +14,7 @@ function VideoSubtitle() {
     const [subtitleText, setSubtitleText] = useState("");
     const [currentSubtitle, setCurrentSubtitle] = useState("");
     const [loading, setLoading] = useState(false);
+    const [languages, setLanguages] = useState([]);
 
     const getUserId = () => {
         const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -24,6 +27,85 @@ function VideoSubtitle() {
             null
         );
     };
+
+    const getFileUrl = (filePath) => {
+        if (!filePath) return "";
+
+        const normalized = filePath.replace(/\\/g, "/");
+        const uploadIndex = normalized.indexOf("/uploads/");
+
+        if (uploadIndex !== -1) {
+            return `http://localhost:5000${normalized.substring(uploadIndex)}`;
+        }
+
+        return `http://localhost:5000/${normalized.replace(/^\/+/, "")}`;
+    };
+
+    const convertSegmentsToText = (subtitleTextValue) => {
+        try {
+            const segments = JSON.parse(subtitleTextValue);
+
+            if (!Array.isArray(segments)) {
+                return subtitleTextValue || "";
+            }
+
+            return segments
+                .map((item) => {
+                    const start = Number(item.start || 0).toFixed(2);
+                    const end = Number(item.end || 0).toFixed(2);
+                    const text = item.translated || item.original || "";
+
+                    return `${start}-${end}: ${text}`;
+                })
+                .join("\n");
+        } catch {
+            return subtitleTextValue || "";
+        }
+    };
+
+    useEffect(() => {
+        fetchLanguages();
+    }, []);
+
+    const fetchLanguages = async () => {
+        try {
+            const res = await api.get("/languages");
+            const data = res.data.languages || [];
+
+            setLanguages(data);
+
+            if (data.length > 0) {
+                setLanguage(data[0].language_name);
+            }
+        } catch (error) {
+            console.log("LOAD LANGUAGES ERROR:", error);
+        }
+    };
+
+    useEffect(() => {
+        const editData = location.state?.editData;
+
+        if (!editData) return;
+
+        setMode("manual");
+        setLanguage(editData.language || "English");
+
+        const oldVideoPath =
+            editData.video_path ||
+            editData.videoUrl ||
+            editData.video_url ||
+            editData.export_url ||
+            editData.exportUrl ||
+            editData.subtitle_file ||
+            "";
+
+        if (oldVideoPath) {
+            setVideoURL(getFileUrl(oldVideoPath));
+        }
+
+        setSubtitleText(convertSegmentsToText(editData.subtitle_text));
+        setCurrentSubtitle("");
+    }, [location.state]);
 
     const parseSubtitleText = () => {
         return subtitleText
@@ -174,8 +256,8 @@ function VideoSubtitle() {
     };
 
     const handleExportVideo = async () => {
-        if (!video || !subtitleText.trim()) {
-            alert("Chưa có video hoặc phụ đề để xuất");
+        if (!subtitleText.trim()) {
+            alert("Chưa có phụ đề để xuất");
             return;
         }
 
@@ -191,9 +273,14 @@ function VideoSubtitle() {
 
             let finalVideoURL = videoURL;
 
-            if (videoURL.startsWith("blob:")) {
+            if (video && videoURL.startsWith("blob:")) {
                 finalVideoURL = await uploadManualVideo();
                 setVideoURL(finalVideoURL);
+            }
+
+            if (!finalVideoURL) {
+                alert("Chưa có video để xuất");
+                return;
             }
 
             const res = await api.post("/subtitle/export", {
@@ -261,12 +348,11 @@ function VideoSubtitle() {
                             value={language}
                             onChange={(e) => setLanguage(e.target.value)}
                         >
-                            <option value="English">Tiếng Anh</option>
-                            <option value="Vietnamese">Tiếng Việt</option>
-                            <option value="Japanese">Tiếng Nhật</option>
-                            <option value="Korean">Tiếng Hàn</option>
-                            <option value="Chinese">Tiếng Trung</option>
-                            <option value="French">Tiếng Pháp</option>
+                            {languages.map((lang) => (
+                                <option key={lang.language_code} value={lang.language_name}>
+                                    {lang.language_name}
+                                </option>
+                            ))}
                         </select>
                     </div>
 

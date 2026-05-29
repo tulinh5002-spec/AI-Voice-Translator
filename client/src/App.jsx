@@ -2,12 +2,25 @@ import {
   Routes,
   Route,
   Link,
+  Navigate,
   useLocation,
   useNavigate,
 } from "react-router-dom";
 
+import {
+  HiHome,
+  HiMicrophone,
+  HiTranslate,
+  HiVolumeUp,
+  HiGlobe,
+  HiCollection,
+  HiClock,
+  HiChatAlt2,
+} from "react-icons/hi";
+
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+
 import Dashboard from "./pages/Dashboard";
 import SpeechToText from "./pages/SpeechToText";
 import Translate from "./pages/Translate";
@@ -16,119 +29,222 @@ import RealtimeTranslate from "./pages/RealtimeTranslate";
 import VideoSubtitle from "./pages/VideoSubtitle";
 import OAuthSuccess from "./pages/OAuthSuccess";
 import HistoryManagement from "./pages/HistoryManagement";
+import Profile from "./pages/Profile";
+import FeedbackWidget from "./components/FeedbackWidget";
+
+import AdminLayout from "./pages/AdminLayout";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminUsers from "./pages/AdminUsers";
+import AdminTranslations from "./pages/AdminTranslations";
+import AdminFiles from "./pages/AdminFiles";
+import AdminLanguages from "./pages/AdminLanguages";
+import AdminAI from "./pages/AdminAI";
+import AdminFeedback from "./pages/AdminFeedback";
+import AdminReports from "./pages/AdminReports";
+import AdminMeetingSubtitles from "./pages/AdminMeetingSubtitles";
+import CallTranslate from "./pages/CallTranslate";
+
+
 import "./styles/App.css";
 
 function App() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const isAuthPage =
-    location.pathname === "/" ||
-    location.pathname === "/register";
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
+    localStorage.removeItem("adminToken");
+    localStorage.removeItem("admin");
 
     navigate("/");
   };
 
-  if (isAuthPage) {
-    return (
-      <Routes>
-        <Route path="/" element={<Login />} />
+  const getAvatarUrl = () => {
+    if (!user?.avatar) {
+      return "https://i.imgur.com/HeIi0wU.png";
+    }
 
-        <Route
-          path="/register"
-          element={<Register />}
-        />
-      </Routes>
-    );
-  }
+    if (user.avatar.startsWith("http")) {
+      return user.avatar;
+    }
+
+    if (user.avatar.startsWith("/uploads")) {
+      return `http://localhost:5000${user.avatar}`;
+    }
+
+    return `http://localhost:5000/uploads/avatars/${user.avatar}`;
+  };
+
+  const avatarUrl = getAvatarUrl();
 
   return (
-    <div className="app">
-      <aside className="sidebar">
-        <h2>Voice AI</h2>
+    <Routes>
 
-        <Link to="/dashboard">
-          Dashboard
-        </Link>
+      {/* LOGIN */}
+      <Route path="/" element={<Login />} />
 
-        <Link to="/speech-to-text">
-          Speech to Text
-        </Link>
+      {/* REGISTER */}
+      <Route path="/register" element={<Register />} />
 
-        <Link to="/translate">
-          Translate
-        </Link>
+      {/* ADMIN */}
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route path="dashboard" element={<AdminDashboard />} />
+        <Route path="users" element={<AdminUsers />} />
+        <Route
+          path="translations"
+          element={<AdminTranslations />}
+        />
+        <Route path="files" element={<AdminFiles />} />
+        <Route path="languages" element={<AdminLanguages />} />
+        <Route path="ai" element={<AdminAI />} />
+        <Route path="/admin/feedback" element={<AdminFeedback />} />
+        <Route path="reports" element={<AdminReports />} />
+        <Route path="meeting-subtitles" element={<AdminMeetingSubtitles />} />
 
-        <Link to="/text-to-speech">
-          Text to Speech
-        </Link>
+      </Route>
 
-        <Link to="/realtime-translate">
-          Realtime Translate
-        </Link>
+      {/* USER */}
+      <Route
+        path="*"
+        element={
+          <div className="app">
+            <aside className="sidebar">
+              <h2>Voice AI</h2>
 
-        <Link to="/video-subtitle">
-          AI Subtitle
-        </Link>
+              <Link to="/profile">
+                <img
+                  src={avatarUrl}
+                  alt="avatar"
+                  className="sidebar-avatar"
+                  onError={(e) => {
+                    e.currentTarget.src =
+                      "https://i.imgur.com/HeIi0wU.png";
+                  }}
+                />
 
-        <Link to="/history">
-          History Management
-        </Link>
+                <span>Profile</span>
+              </Link>
 
-        <div className="sidebar-bottom">
-          <button
-            className="logout-btn"
-            onClick={handleLogout}
-          >
-            Đăng xuất
-          </button>
-        </div>
-      </aside>
+              <Link to="/dashboard">
+                <HiHome className="sidebar-icon" />
+                <span>Dashboard</span>
+              </Link>
 
-      <main className="content">
-        <Routes>
-          <Route
-            path="/dashboard"
-            element={<Dashboard />}
-          />
+              <Link to="/speech-to-text">
+                <HiMicrophone className="sidebar-icon" />
+                <span>Speech to Text</span>
+              </Link>
 
-          <Route
-            path="/speech-to-text"
-            element={<SpeechToText />}
-          />
+              <Link to="/translate">
+                <HiTranslate className="sidebar-icon" />
+                <span>Translate</span>
+              </Link>
 
-          <Route
-            path="/translate"
-            element={<Translate />}
-          />
+              <Link to="/text-to-speech">
+                <HiVolumeUp className="sidebar-icon" />
+                <span>Text to Speech</span>
+              </Link>
 
-          <Route
-            path="/text-to-speech"
-            element={<TextToSpeech />}
-          />
+              <Link to="/realtime-translate">
+                <HiGlobe className="sidebar-icon" />
+                <span>Realtime Translate</span>
+              </Link>
 
-          <Route
-            path="/realtime-translate"
-            element={<RealtimeTranslate />}
-          />
+              <Link to="/video-subtitle">
+                <HiCollection className="sidebar-icon" />
+                <span>AI Subtitle</span>
+              </Link>
 
-          <Route
-            path="/video-subtitle"
-            element={<VideoSubtitle />}
-          />
+              <Link to="/call-translate">
+                <HiChatAlt2 className="sidebar-icon" />
+                <span>Dịch cuộc họp</span>
+              </Link>
 
-          <Route
-            path="/oauth-success"
-            element={<OAuthSuccess />}
-          />
-          <Route path="/history" element={<HistoryManagement />} />
-        </Routes>
-      </main>
-    </div>
+              <Link to="/history">
+                <HiClock className="sidebar-icon" />
+                <span>History Management</span>
+              </Link>
+
+
+
+              <div className="sidebar-bottom">
+                <button
+                  className="logout-btn"
+                  onClick={handleLogout}
+                >
+                  Đăng xuất
+                </button>
+                <FeedbackWidget />
+              </div>
+            </aside>
+
+            <main className="content">
+              <Routes>
+                <Route
+                  path="/dashboard"
+                  element={<Dashboard />}
+                />
+
+                <Route
+                  path="/speech-to-text"
+                  element={<SpeechToText />}
+                />
+
+                <Route
+                  path="/translate"
+                  element={<Translate />}
+                />
+
+                <Route
+                  path="/text-to-speech"
+                  element={<TextToSpeech />}
+                />
+
+                <Route
+                  path="/realtime-translate"
+                  element={<RealtimeTranslate />}
+                />
+
+                <Route
+                  path="/video-subtitle"
+                  element={<VideoSubtitle />}
+                />
+
+                <Route
+                  path="/oauth-success"
+                  element={<OAuthSuccess />}
+                />
+
+                <Route
+                  path="/profile"
+                  element={<Profile />}
+                />
+
+                <Route
+                  path="/call-translate"
+                  element={<CallTranslate />}
+                />
+
+                <Route
+                  path="/history"
+                  element={<HistoryManagement />}
+                />
+
+
+                {/* route lỗi */}
+                <Route
+                  path="*"
+                  element={<Navigate to="/dashboard" />}
+                />
+              </Routes>
+            </main>
+          </div>
+        }
+      />
+    </Routes>
   );
 }
 

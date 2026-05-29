@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api";
 import "../styles/TextToSpeech.css";
 
@@ -36,7 +36,30 @@ function TextToSpeech() {
     const [loading, setLoading] = useState(false);
     const [message, setMessage] = useState("");
     const [audioUrl, setAudioUrl] = useState("");
+    const [languages, setLanguages] = useState([]);
+    useEffect(() => {
+        fetchVoiceLanguages();
+    }, []);
 
+    const fetchVoiceLanguages = async () => {
+        try {
+            const res = await api.get("/languages/voice");
+            const data = res.data.languages || [];
+
+            setLanguages(data);
+
+            if (data.length > 0) {
+                const firstLang = data[0].language_name;
+                setLanguage(firstLang);
+
+                if (voiceOptions[firstLang]) {
+                    setVoice(voiceOptions[firstLang][0].value);
+                }
+            }
+        } catch (error) {
+            console.log("LOAD VOICE LANGUAGES ERROR:", error);
+        }
+    };
     const handleCreateAudio = async () => {
         if (!text.trim()) {
             alert("Vui lòng nhập văn bản");
@@ -97,15 +120,17 @@ function TextToSpeech() {
                             const selectedLanguage = e.target.value;
 
                             setLanguage(selectedLanguage);
-                            setVoice(voiceOptions[selectedLanguage][0].value);
+
+                            if (voiceOptions[selectedLanguage]) {
+                                setVoice(voiceOptions[selectedLanguage][0].value);
+                            }
                         }}
                     >
-                        <option value="Vietnamese">Tiếng Việt</option>
-                        <option value="English">Tiếng Anh</option>
-                        <option value="Japanese">Tiếng Nhật</option>
-                        <option value="Korean">Tiếng Hàn</option>
-                        <option value="Chinese">Tiếng Trung</option>
-                        <option value="French">Tiếng Pháp</option>
+                        {languages.map((lang) => (
+                            <option key={lang.language_code} value={lang.language_name}>
+                                {lang.language_name}
+                            </option>
+                        ))}
                     </select>
 
                     <select
@@ -113,13 +138,12 @@ function TextToSpeech() {
                         value={voice}
                         onChange={(e) => setVoice(e.target.value)}
                     >
-                        {voiceOptions[language].map((item) => (
+                        {(voiceOptions[language] || []).map((item) => (
                             <option key={item.value} value={item.value}>
                                 {item.label}
                             </option>
                         ))}
                     </select>
-
                     <button
                         className="tts-btn"
                         onClick={handleCreateAudio}

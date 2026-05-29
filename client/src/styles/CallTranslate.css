@@ -1,0 +1,89 @@
+.call-page {
+    min-height: 100vh;
+    padding: 32px;
+    background: #eff6ff;
+}
+
+.call-header {
+    margin-bottom: 24px;
+}
+
+.call-header h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    color: #0f172a;
+}
+
+.call-header p {
+    margin: 0;
+    color: #64748b;
+    font-size: 15px;
+}
+
+.extension-guide-card,
+.meeting-history-card {
+    background: white;
+    border-radius: 26px;
+    padding: 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.extension-guide-card h2,
+.meeting-history-card h2 {
+    margin: 0 0 16px;
+    color: #0f172a;
+}
+
+.extension-guide-card ol {
+    margin: 0 0 18px;
+    padding-left: 22px;
+    color: #334155;
+    line-height: 1.8;
+}
+
+.extension-note {
+    padding: 14px;
+    border-radius: 14px;
+    background: #f8fafc;
+    color: #475569;
+    margin-bottom: 16px;
+}
+
+.extension-guide-card button {
+    height: 44px;
+    padding: 0 20px;
+    border: none;
+    border-radius: 14px;
+    background: #2563eb;
+    color: white;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.meeting-history-item {
+    border: 1px solid #e2e8f0;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+}
+
+.meeting-history-item span {
+    color: #64748b;
+    font-size: 13px;
+}
+
+.meeting-vi {
+    margin: 10px 0;
+    font-size: 18px;
+    color: #2563eb;
+    font-weight: 700;
+}
+
+.meeting-history-item details {
+    color: #334155;
+}
+
+.empty-call {
+    color: #64748b;
+}

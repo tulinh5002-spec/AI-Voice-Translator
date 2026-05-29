@@ -1,0 +1,136 @@
+.admin-feedback-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 32px;
+    background: #eff6ff;
+}
+
+.admin-feedback-header {
+    margin-bottom: 28px;
+}
+
+.admin-feedback-header h1 {
+    margin: 0 0 8px;
+    font-size: 34px;
+    color: #0f172a;
+}
+
+.admin-feedback-header p {
+    margin: 0;
+    font-size: 15px;
+    color: #64748b;
+}
+
+.feedback-table-card {
+    background: white;
+    border-radius: 26px;
+    padding: 24px;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+    overflow-x: auto;
+}
+
+.feedback-table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: collapse;
+}
+
+.feedback-table th {
+    background: #f8fafc;
+    padding: 16px;
+    text-align: left;
+    font-size: 14px;
+    color: #1e3a8a;
+}
+
+.feedback-table td {
+    padding: 20px 16px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 14px;
+    color: #334155;
+    vertical-align: middle;
+}
+
+.feedback-table th:nth-child(1),
+.feedback-table td:nth-child(1) {
+    width: 150px;
+}
+
+.feedback-table th:nth-child(2),
+.feedback-table td:nth-child(2) {
+    width: 210px;
+}
+
+.feedback-table th:nth-child(3),
+.feedback-table td:nth-child(3) {
+    width: 140px;
+}
+
+.feedback-table th:nth-child(4),
+.feedback-table td:nth-child(4) {
+    width: 190px;
+}
+
+.feedback-table th:nth-child(5),
+.feedback-table td:nth-child(5) {
+    width: 360px;
+}
+
+.feedback-table th:nth-child(6),
+.feedback-table td:nth-child(6) {
+    width: 150px;
+}
+
+.feedback-content {
+    line-height: 1.5;
+}
+
+.feedback-type {
+    display: inline-flex;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.feedback-type.feedback {
+    background: #dbeafe;
+    color: #2563eb;
+}
+
+.feedback-type.bug {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+.feedback-type.suggestion {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.feedback-status-select {
+    height: 38px;
+    border: none;
+    border-radius: 999px;
+    padding: 0 18px;
+    font-size: 13px;
+    font-weight: 700;
+    outline: none;
+    cursor: pointer;
+
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+}
+
+.feedback-status-select.pending {
+    background: #fef3c7;
+    color: #b45309;
+}
+
+.feedback-status-select.resolved {
+    background: #dcfce7;
+    color: #15803d;
+}
